@@ -142,21 +142,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=31`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=32`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=31`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=32`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=31`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=32`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -311,6 +311,8 @@
   }
 
   // --- 3. Symbol Tracing Canvas ---
+  let userStrokeCanvas = null;
+
   function drawTraceGuide() {
     const canvas = $('#trace-canvas');
     const ctx = canvas.getContext('2d');
@@ -318,6 +320,16 @@
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     hasDrawnStroke = false;
+
+    if (!userStrokeCanvas) {
+      userStrokeCanvas = document.createElement('canvas');
+      userStrokeCanvas.width = w;
+      userStrokeCanvas.height = h;
+    }
+    userStrokeCanvas.getContext('2d').clearRect(0, 0, w, h);
+
+    const wrap = $('.canvas-wrap');
+    if (wrap) wrap.classList.remove('clean-view');
 
     // Crosshair grid
     ctx.save();
@@ -360,28 +372,33 @@
       };
     };
 
+    let lastPos = null;
     canvas.addEventListener('pointerdown', (e) => {
       isDrawing = true;
       hasDrawnStroke = true;
       canvas.setPointerCapture(e.pointerId);
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = traceColor;
-      ctx.lineWidth = 16;
+      lastPos = getPos(e);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!isDrawing) return;
+      if (!isDrawing || !lastPos) return;
       const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
+      [ctx, userStrokeCanvas.getContext('2d')].forEach((c) => {
+        c.beginPath();
+        c.moveTo(lastPos.x, lastPos.y);
+        c.lineTo(pos.x, pos.y);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.strokeStyle = traceColor;
+        c.lineWidth = 16;
+        c.stroke();
+      });
+      lastPos = pos;
     });
 
     const stopDraw = () => {
       isDrawing = false;
+      lastPos = null;
     };
     canvas.addEventListener('pointerup', stopDraw);
     canvas.addEventListener('pointercancel', stopDraw);
@@ -429,8 +446,12 @@
         showToast('先用手指描寫看看喔！✏️');
         return;
       }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(userStrokeCanvas, 0, 0);
+      const wrap = $('.canvas-wrap');
+      if (wrap) wrap.classList.add('clean-view');
       playSuccess();
-      updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
+      updateStars(1, `🐟 完成「${currentTraceSymbol}」囉！+1 小魚乾！`);
       speakExample(currentTraceSymbol);
     });
 
@@ -443,7 +464,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=31" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=32" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 

@@ -680,6 +680,12 @@ body {
   padding: 8px;
   display: flex;
   justify-content: center;
+  transition: border-color 0.2s ease;
+}
+
+.canvas-wrap.clean-view {
+  border-color: transparent;
+  background: #FFFFFF;
 }
 
 #trace-canvas {
