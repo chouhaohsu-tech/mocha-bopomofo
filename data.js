@@ -94,21 +94,21 @@ window.BOPOMOFO_DATA = {
       { tone: 2, mark: 'ˊ', name: '二聲 (揚)', bpm: 'ㄇㄚˊ', char: '麻', emoji: '🌿', curve: '╱' },
       { tone: 3, mark: 'ˇ', name: '三聲 (拐彎)', bpm: 'ㄇㄚˇ', char: '馬', emoji: '🐴', curve: '╲╱' },
       { tone: 4, mark: 'ˋ', name: '四聲 (降)', bpm: 'ㄇㄚˋ', char: '罵', emoji: '🗣️', curve: '╲' },
-      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄇㄚ˙', char: '嗎', emoji: '❓', curve: '•' }
+      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄇㄚ˙', char: '媽媽', emoji: '👩', curve: '•' }
     ],
     ba: [
       { tone: 1, mark: 'ˉ', name: '一聲 (平)', bpm: 'ㄅㄚ', char: '八', emoji: '8️⃣', curve: '━━━' },
       { tone: 2, mark: 'ˊ', name: '二聲 (揚)', bpm: 'ㄅㄚˊ', char: '拔', emoji: '🥕', curve: '╱' },
       { tone: 3, mark: 'ˇ', name: '三聲 (拐彎)', bpm: 'ㄅㄚˇ', char: '把', emoji: '✊', curve: '╲╱' },
       { tone: 4, mark: 'ˋ', name: '四聲 (降)', bpm: 'ㄅㄚˋ', char: '爸', emoji: '👨', curve: '╲' },
-      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄅㄚ˙', char: '吧', emoji: '😊', curve: '•' }
+      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄅㄚ˙', char: '爸爸', emoji: '👨', curve: '•' }
     ],
     yi: [
       { tone: 1, mark: 'ˉ', name: '一聲 (平)', bpm: 'ㄧ', char: '一', emoji: '1️⃣', curve: '━━━' },
       { tone: 2, mark: 'ˊ', name: '二聲 (揚)', bpm: 'ㄧˊ', char: '姨', emoji: '👩', curve: '╱' },
       { tone: 3, mark: 'ˇ', name: '三聲 (拐彎)', bpm: 'ㄧˇ', char: '椅', emoji: '🪑', curve: '╲╱' },
       { tone: 4, mark: 'ˋ', name: '四聲 (降)', bpm: 'ㄧˋ', char: '億', emoji: '💯', curve: '╲' },
-      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄧ˙', char: '一', emoji: '✨', curve: '•' }
+      { tone: 5, mark: '˙', name: '輕聲 (輕輕)', bpm: 'ㄧ˙', char: '看一看', emoji: '👀', curve: '•' }
     ]
   },
 
