@@ -138,24 +138,25 @@
     });
   }
 
-  function speakSymbol(sym) {
+  function speakExample(sym) {
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
-    playAudioFile(`audio/sym_${hex}.mp3?v=14`, DATA.symbolSpeech[sym] || sym, 0.9);
+    const info = DATA.symbolExamples && DATA.symbolExamples[sym];
+    playAudioFile(`audio/ex_${hex}.mp3?v=15`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=14`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=15`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=14`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=15`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -380,6 +381,13 @@
       });
     });
 
+    const updateTraceBadge = () => {
+      const info = DATA.symbolExamples && DATA.symbolExamples[currentTraceSymbol];
+      if (info) {
+        $('#trace-example-badge').textContent = `${info.emoji} ${info.word}`;
+      }
+    };
+
     const allSymbols = [...DATA.initials, ...DATA.medials, ...DATA.finals];
     const picker = $('#trace-symbol-picker');
     allSymbols.forEach((sym) => {
@@ -392,15 +400,16 @@
         $$('#trace-symbol-picker .sym-btn').forEach((b) =>
           b.classList.toggle('selected', b.textContent === sym)
         );
+        updateTraceBadge();
         drawTraceGuide();
-        speakSymbol(sym);
+        speakExample(sym);
       });
       picker.appendChild(btn);
     });
 
     $('#btn-trace-clear').addEventListener('click', drawTraceGuide);
     $('#btn-trace-speak').addEventListener('click', () => {
-      speakSymbol(currentTraceSymbol);
+      speakExample(currentTraceSymbol);
     });
     $('#btn-trace-done').addEventListener('click', () => {
       if (!hasDrawnStroke) {
@@ -409,9 +418,10 @@
       }
       playSuccess();
       updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
-      speakSymbol(currentTraceSymbol);
+      speakExample(currentTraceSymbol);
     });
 
+    updateTraceBadge();
     drawTraceGuide();
   }
 

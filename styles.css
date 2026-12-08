@@ -638,8 +638,19 @@ body {
 
 .trace-current-controls {
   display: flex;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.trace-example-badge {
+  background: #E8F8F5;
+  border: 2.5px solid var(--secondary);
+  border-radius: 16px;
+  padding: 8px 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--mocha-dark);
 }
 
 .trace-workspace {
