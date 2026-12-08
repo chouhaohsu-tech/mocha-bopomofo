@@ -142,21 +142,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=25`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=26`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=25`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=26`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=25`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=26`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -266,7 +266,6 @@
       card.className = 'quiz-card';
       card.innerHTML = `
         <div class="quiz-bpm">${formatVerticalBopomofoHTML(bpm)}</div>
-        <div class="quiz-hint">${info.emoji}</div>
       `;
       card.addEventListener('click', () => {
         if (quizLocked) return;
@@ -274,7 +273,7 @@
           quizLocked = true;
           card.classList.add('correct');
           playSuccess();
-          $('#quiz-feedback').textContent = `🎉 答對了！是「${info.char}」(${bpm})！`;
+          $('#quiz-feedback').textContent = `🎉 答對了！${info.emoji} 是「${info.char}」(${bpm})！`;
           updateStars(1, '🐟 好棒！摩卡獲得 1 個小魚乾！');
           speakChar(info.char);
         } else {
@@ -430,7 +429,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=25" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=26" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 
