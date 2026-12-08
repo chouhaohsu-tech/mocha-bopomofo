@@ -43,7 +43,7 @@ window.BOPOMOFO_DATA = {
     'ㄊ': { word: '兔子', emoji: '🐰' },
     'ㄋ': { word: '牛奶', emoji: '🥛' },
     'ㄌ': { word: '老虎', emoji: '🐯' },
-    'ㄍ': { word: '狗狗', emoji: '🐶' },
+    'ㄍ': { word: '公雞', emoji: '🐓' },
     'ㄎ': { word: '開心', emoji: '😄' },
     'ㄏ': { word: '花朵', emoji: '🌸' },
     'ㄐ': { word: '小雞', emoji: '🐥' },
