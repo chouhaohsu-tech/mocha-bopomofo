@@ -141,21 +141,21 @@
   function speakSymbol(sym) {
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
-    playAudioFile(`audio/sym_${hex}.mp3?v=5`, DATA.symbolSpeech[sym] || sym, 0.9);
+    playAudioFile(`audio/sym_${hex}.mp3?v=14`, DATA.symbolSpeech[sym] || sym, 0.9);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=5`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=14`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=13`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=14`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
