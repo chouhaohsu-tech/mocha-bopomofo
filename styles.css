@@ -312,18 +312,18 @@ body {
 .bpm-tone-side {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   font-size: 1.15em;
   font-weight: 900;
-  line-height: 0.9;
+  line-height: 1;
   color: var(--primary);
-  align-self: flex-end;
-  margin-bottom: 0.08em;
+  align-self: center;
   margin-left: 3px;
 }
 
 .tone-check-svg {
-  width: 0.58em;
-  height: 0.52em;
+  width: 0.62em;
+  height: 0.54em;
   display: block;
 }
 
