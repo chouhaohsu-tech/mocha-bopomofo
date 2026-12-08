@@ -155,7 +155,7 @@
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=12`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=13`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
