@@ -3,7 +3,6 @@
 
   // --- State ---
   let stars = Number(localStorage.getItem('mocha_bopomofo_stars') || '0');
-  const blendState = { initial: 'ㄇ', medial: '', final: 'ㄠ', tone: '' };
   let quizAnswer = null;
   let quizLocked = false;
   let currentTraceSymbol = 'ㄅ';
@@ -156,7 +155,7 @@
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=11`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=12`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -250,155 +249,7 @@
     return `<span class="bpm-vert"><span class="bpm-col">${dotHTML}${charsHTML}</span>${sideHTML}</span>`;
   }
 
-  // --- 1. Sound Blending Mixer ---
-  function getCurrentSyllable() {
-    const { initial, medial, final, tone } = blendState;
-    if (tone === '˙') {
-      return `˙${initial}${medial}${final}`;
-    }
-    return `${initial}${medial}${final}${tone}`;
-  }
-
-  function getLookupKey() {
-    const { initial, medial, final, tone } = blendState;
-    return `${initial}${medial}${final}${tone}`;
-  }
-
-  function renderBlender() {
-    const stack = $('#blend-bopomofo');
-    const sym = getCurrentSyllable();
-    stack.innerHTML = sym
-      ? `<div style="font-size: 2.7rem; font-weight: 900; color: var(--mocha-dark);">${formatVerticalBopomofoHTML(sym)}</div>`
-      : '<span class="slot-part">？</span>';
-
-    const key = getLookupKey();
-    const match = DATA.syllableDict[key];
-    const hintBox = $('#blend-word-hint');
-    if (match) {
-      hintBox.innerHTML = `<span class="hint-emoji">${match.emoji}</span><span class="hint-char">${match.char}</span>`;
-      hintBox.style.opacity = '1';
-    } else {
-      hintBox.innerHTML = `<span class="hint-emoji">🐾</span><span class="hint-char">${getCurrentSyllable() || '？'}</span>`;
-      hintBox.style.opacity = '0.85';
-    }
-
-    // Highlight selected buttons
-    $$('#grid-initials .sym-btn').forEach((b) =>
-      b.classList.toggle('selected', b.dataset.sym === blendState.initial)
-    );
-    $$('#grid-medials .sym-btn').forEach((b) =>
-      b.classList.toggle('selected', b.dataset.sym === blendState.medial)
-    );
-    $$('#grid-finals .sym-btn').forEach((b) =>
-      b.classList.toggle('selected', b.dataset.sym === blendState.final)
-    );
-    $$('#grid-tones .sym-btn').forEach((b) =>
-      b.classList.toggle('selected', b.dataset.sym === blendState.tone)
-    );
-  }
-
-  function speakCurrentBlend() {
-    const key = getLookupKey();
-    const match = DATA.syllableDict[key];
-    if (match) {
-      speakChar(match.char);
-      setMochaSpeech(`喵～這是「${match.char}」(${key})！`);
-      return;
-    }
-    // Fallback: speak individual parts clearly
-    const parts = [blendState.initial, blendState.medial, blendState.final]
-      .filter(Boolean)
-      .map((s) => DATA.symbolSpeech[s] || s)
-      .join(' ');
-    if (parts) {
-      speakZh(parts, 0.85);
-      setMochaSpeech(`拼起來試試看：${getCurrentSyllable()}`);
-    }
-  }
-
-  function initBlender() {
-    const createButtons = (containerId, list, key) => {
-      const container = $(containerId);
-      list.forEach((sym) => {
-        const btn = document.createElement('button');
-        btn.className = 'sym-btn';
-        btn.textContent = sym;
-        btn.dataset.sym = sym;
-        btn.addEventListener('click', () => {
-          playPop();
-          blendState[key] = blendState[key] === sym ? '' : sym;
-          renderBlender();
-          speakSymbol(sym);
-        });
-        container.appendChild(btn);
-      });
-    };
-
-    createButtons('#grid-initials', DATA.initials, 'initial');
-    createButtons('#grid-medials', DATA.medials, 'medial');
-    createButtons('#grid-finals', DATA.finals, 'final');
-
-    const toneGrid = $('#grid-tones');
-    DATA.tones.forEach((t) => {
-      const btn = document.createElement('button');
-      btn.className = 'sym-btn tone-btn';
-      btn.textContent = t.mark ? `${t.mark} ${t.label}` : t.label;
-      btn.dataset.sym = t.mark;
-      btn.addEventListener('click', () => {
-        blendState.tone = t.mark;
-        renderBlender();
-        speakCurrentBlend();
-      });
-      toneGrid.appendChild(btn);
-    });
-
-    $('#btn-speak-blend').addEventListener('click', speakCurrentBlend);
-
-    $('#btn-clear-blend').addEventListener('click', () => {
-      blendState.initial = '';
-      blendState.medial = '';
-      blendState.final = '';
-      blendState.tone = '';
-      renderBlender();
-    });
-
-    $('#btn-random-blend').addEventListener('click', () => {
-      const keys = Object.keys(DATA.syllableDict);
-      const pick = keys[Math.floor(Math.random() * keys.length)];
-      const chars = Array.from(pick);
-      blendState.initial = '';
-      blendState.medial = '';
-      blendState.final = '';
-      blendState.tone = '';
-      chars.forEach((ch) => {
-        if (DATA.initials.includes(ch)) blendState.initial = ch;
-        else if (DATA.medials.includes(ch)) blendState.medial = ch;
-        else if (DATA.finals.includes(ch)) blendState.final = ch;
-        else blendState.tone = ch;
-      });
-      renderBlender();
-      speakCurrentBlend();
-    });
-
-    $$('.preset-chip').forEach((chip) => {
-      const bpm = `${chip.dataset.i || ''}${chip.dataset.m || ''}${chip.dataset.f || ''}${chip.dataset.t || ''}`;
-      const charText = chip.textContent.trim().slice(-1);
-      chip.innerHTML = `<span class="preset-char">${charText}</span><span class="preset-bpm">${formatVerticalBopomofoHTML(bpm)}</span>`;
-      chip.addEventListener('click', () => {
-        playPop();
-        blendState.initial = chip.dataset.i || '';
-        blendState.medial = chip.dataset.m || '';
-        blendState.final = chip.dataset.f || '';
-        blendState.tone = chip.dataset.t || '';
-        renderBlender();
-        speakCurrentBlend();
-      });
-    });
-
-    renderBlender();
-  }
-
-  // --- 2. Listening & Matching Game ---
+  // --- 1. Listening & Matching Game ---
   function nextQuizQuestion() {
     quizLocked = false;
     $('#quiz-feedback').textContent = '';
@@ -627,8 +478,8 @@
   // --- Boot ---
   updateStars(0);
   initTabs();
-  initBlender();
   initQuiz();
+  nextQuizQuestion();
   initTrace();
   initStories();
 })();

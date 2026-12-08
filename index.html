@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
@@ -51,7 +51,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.11</span></h1>
+          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.12</span></h1>
           <p id="mocha-speech" class="speech-bubble">喵嗚～一起來玩注音吧！</p>
         </div>
       </div>
@@ -65,12 +65,7 @@
 
     <!-- Navigation Tabs -->
     <nav class="mode-tabs" role="tablist" aria-label="Learning Activities">
-      <button class="tab-btn active" data-tab="blender" role="tab" aria-selected="true">
-        <span class="tab-emoji">🧩</span>
-        <span class="tab-title">拼音魔法</span>
-        <span class="tab-en">Blend</span>
-      </button>
-      <button class="tab-btn" data-tab="match" role="tab" aria-selected="false">
+      <button class="tab-btn active" data-tab="match" role="tab" aria-selected="true">
         <span class="tab-emoji">🐟</span>
         <span class="tab-title">聽音抓魚</span>
         <span class="tab-en">Listen</span>
@@ -89,59 +84,8 @@
 
     <!-- Main Activity Area -->
     <main class="main-stage">
-      <!-- 1. SOUND BLENDING MIXER -->
-      <section id="panel-blender" class="panel active">
-        <div class="blender-hero card">
-          <div class="syllable-display">
-            <div class="bopomofo-stack" id="blend-bopomofo">
-              <span class="slot-part" id="slot-initial">ㄇ</span>
-              <span class="slot-part" id="slot-medial"></span>
-              <span class="slot-part" id="slot-final">ㄠ</span>
-              <span class="slot-tone" id="slot-tone"></span>
-            </div>
-            <div class="word-hint" id="blend-word-hint">
-              <span class="hint-emoji">🐱</span>
-              <span class="hint-char">貓</span>
-            </div>
-          </div>
-
-          <div class="blender-actions">
-            <button id="btn-speak-blend" class="btn btn-primary btn-lg">🔊 唸給摩卡聽</button>
-            <button id="btn-random-blend" class="btn btn-secondary">🎲 隨機拼音</button>
-            <button id="btn-clear-blend" class="btn btn-ghost">🧹 清空</button>
-          </div>
-
-          <div class="presets-row">
-            <span class="presets-label">摩卡最愛：</span>
-            <button class="preset-chip" data-i="ㄇ" data-m="" data-f="ㄠ" data-t="">ㄇㄠ 貓</button>
-            <button class="preset-chip" data-i="ㄅ" data-m="" data-f="ㄚ" data-t="ˋ">ㄅㄚˋ 爸</button>
-            <button class="preset-chip" data-i="ㄇ" data-m="" data-f="ㄚ" data-t="">ㄇㄚ 媽</button>
-            <button class="preset-chip" data-i="ㄏ" data-m="" data-f="ㄠ" data-t="ˇ">ㄏㄠˇ 好</button>
-            <button class="preset-chip" data-i="ㄊ" data-m="" data-f="ㄨ" data-t="ˋ">ㄊㄨˋ 兔</button>
-            <button class="preset-chip" data-i="ㄒ" data-m="ㄧ" data-f="ㄠ" data-t="ˇ">ㄒㄧㄠˇ 小</button>
-          </div>
-        </div>
-
-        <div class="picker-grid">
-          <div class="picker-group card">
-            <h3>1️⃣ 聲母 (Initials)</h3>
-            <div id="grid-initials" class="symbol-grid"></div>
-          </div>
-          <div class="picker-group card">
-            <h3>2️⃣ 介音 (Medials)</h3>
-            <div id="grid-medials" class="symbol-grid"></div>
-            <h3 class="mt-sm">4️⃣ 聲調 (Tones)</h3>
-            <div id="grid-tones" class="symbol-grid tone-grid"></div>
-          </div>
-          <div class="picker-group card">
-            <h3>3️⃣ 韻母 (Finals)</h3>
-            <div id="grid-finals" class="symbol-grid"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. LISTENING & MATCHING GAME -->
-      <section id="panel-match" class="panel">
+      <!-- 1. LISTENING & MATCHING GAME -->
+      <section id="panel-match" class="panel active">
         <div class="card game-card">
           <div class="game-header">
             <h2>🐟 聽聽摩卡唸什麼？</h2>
@@ -214,7 +158,7 @@
   <!-- Celebration Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="data.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
