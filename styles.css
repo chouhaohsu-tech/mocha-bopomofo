@@ -666,18 +666,6 @@ body {
   color: var(--mocha-dark);
 }
 
-.trace-rating {
-  background: linear-gradient(135deg, #FFF7DB, #FFE8A3);
-  border: 2.5px solid #F6C453;
-  border-radius: 16px;
-  padding: 10px 16px;
-  margin-bottom: 14px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--mocha-dark);
-  text-align: center;
-}
-
 .trace-workspace {
   display: grid;
   grid-template-columns: 380px 1fr;
