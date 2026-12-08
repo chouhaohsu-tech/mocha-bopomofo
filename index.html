@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mocha's Bopomofo Playground | 摩卡的注音遊樂園</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header with Mocha Mascot & Star Counter -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="mocha-avatar" id="mocha-mascot" title="Tap Mocha!">
+          <!-- Cute Bengal Cat SVG -->
+          <svg viewBox="0 0 120 120" class="mocha-svg" aria-label="Mocha the Bengal Cat">
+            <!-- Ears -->
+            <polygon points="22,48 16,12 48,30" fill="#D98A3C" stroke="#5A3316" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="25,41 21,20 41,31" fill="#F6B8B8" />
+            <polygon points="98,48 104,12 72,30" fill="#D98A3C" stroke="#5A3316" stroke-width="3.5" stroke-linejoin="round" />
+            <polygon points="95,41 99,20 79,31" fill="#F6B8B8" />
+            <!-- Head -->
+            <ellipse cx="60" cy="64" rx="44" ry="38" fill="#E6A155" stroke="#5A3316" stroke-width="3.5" />
+            <!-- Bengal Forehead Stripes (M-shape) -->
+            <path d="M46 34 Q50 42 48 48 M60 31 L60 47 M74 34 Q70 42 72 48" stroke="#6B3A14" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <!-- Bengal Cheek Spots / Rosettes -->
+            <circle cx="29" cy="63" r="4.5" fill="#8C4B1B" opacity="0.75" />
+            <circle cx="35" cy="74" r="3.5" fill="#8C4B1B" opacity="0.7" />
+            <circle cx="91" cy="63" r="4.5" fill="#8C4B1B" opacity="0.75" />
+            <circle cx="85" cy="74" r="3.5" fill="#8C4B1B" opacity="0.7" />
+            <!-- Muzzle -->
+            <ellipse cx="60" cy="76" rx="18" ry="13" fill="#FFF3E0" />
+            <!-- Eyes -->
+            <g class="mocha-eyes">
+              <ellipse cx="43" cy="58" rx="6.5" ry="7.5" fill="#2E7D32" />
+              <ellipse cx="43" cy="58" rx="3" ry="5" fill="#1B1B1B" />
+              <circle cx="45" cy="55" r="2" fill="#FFFFFF" />
+              <ellipse cx="77" cy="58" rx="6.5" ry="7.5" fill="#2E7D32" />
+              <ellipse cx="77" cy="58" rx="3" ry="5" fill="#1B1B1B" />
+              <circle cx="79" cy="55" r="2" fill="#FFFFFF" />
+            </g>
+            <!-- Nose -->
+            <polygon points="56,70 64,70 60,75" fill="#E57373" stroke="#5A3316" stroke-width="1.5" stroke-linejoin="round" />
+            <!-- Smile -->
+            <path d="M52 79 Q56 84 60 77 Q64 84 68 79" stroke="#5A3316" stroke-width="2.5" stroke-linecap="round" fill="none" />
+            <!-- Whiskers -->
+            <path d="M16 66 L33 69 M15 74 L33 74 M104 66 L87 69 M105 74 L87 74" stroke="#5A3316" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span></h1>
+          <p id="mocha-speech" class="speech-bubble">喵嗚～一起來玩注音吧！</p>
+        </div>
+      </div>
+
+      <div class="rewards-box" aria-live="polite">
+        <span class="treat-icon">🐟</span>
+        <span id="star-count">0</span>
+        <span class="treat-label">小魚乾</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="Learning Activities">
+      <button class="tab-btn active" data-tab="blender" role="tab" aria-selected="true">
+        <span class="tab-emoji">🧩</span>
+        <span class="tab-title">拼音魔法</span>
+        <span class="tab-en">Blend</span>
+      </button>
+      <button class="tab-btn" data-tab="match" role="tab" aria-selected="false">
+        <span class="tab-emoji">🐟</span>
+        <span class="tab-title">聽音抓魚</span>
+        <span class="tab-en">Listen</span>
+      </button>
+      <button class="tab-btn" data-tab="tones" role="tab" aria-selected="false">
+        <span class="tab-emoji">🎢</span>
+        <span class="tab-title">聲調車車</span>
+        <span class="tab-en">Tones</span>
+      </button>
+      <button class="tab-btn" data-tab="trace" role="tab" aria-selected="false">
+        <span class="tab-emoji">✏️</span>
+        <span class="tab-title">描字畫畫</span>
+        <span class="tab-en">Trace</span>
+      </button>
+      <button class="tab-btn" data-tab="stories" role="tab" aria-selected="false">
+        <span class="tab-emoji">📖</span>
+        <span class="tab-title">摩卡故事</span>
+        <span class="tab-en">Stories</span>
+      </button>
+    </nav>
+
+    <!-- Main Activity Area -->
+    <main class="main-stage">
+      <!-- 1. SOUND BLENDING MIXER -->
+      <section id="panel-blender" class="panel active">
+        <div class="blender-hero card">
+          <div class="syllable-display">
+            <div class="bopomofo-stack" id="blend-bopomofo">
+              <span class="slot-part" id="slot-initial">ㄇ</span>
+              <span class="slot-part" id="slot-medial"></span>
+              <span class="slot-part" id="slot-final">ㄠ</span>
+              <span class="slot-tone" id="slot-tone"></span>
+            </div>
+            <div class="word-hint" id="blend-word-hint">
+              <span class="hint-emoji">🐱</span>
+              <span class="hint-char">貓</span>
+            </div>
+          </div>
+
+          <div class="blender-actions">
+            <button id="btn-speak-blend" class="btn btn-primary btn-lg">🔊 唸給摩卡聽</button>
+            <button id="btn-random-blend" class="btn btn-secondary">🎲 隨機拼音</button>
+            <button id="btn-clear-blend" class="btn btn-ghost">🧹 清空</button>
+          </div>
+
+          <div class="presets-row">
+            <span class="presets-label">摩卡最愛：</span>
+            <button class="preset-chip" data-i="ㄇ" data-m="" data-f="ㄠ" data-t="">ㄇㄠ 貓</button>
+            <button class="preset-chip" data-i="ㄅ" data-m="" data-f="ㄚ" data-t="ˋ">ㄅㄚˋ 爸</button>
+            <button class="preset-chip" data-i="ㄇ" data-m="" data-f="ㄚ" data-t="">ㄇㄚ 媽</button>
+            <button class="preset-chip" data-i="ㄏ" data-m="" data-f="ㄠ" data-t="ˇ">ㄏㄠˇ 好</button>
+            <button class="preset-chip" data-i="ㄊ" data-m="" data-f="ㄨ" data-t="ˋ">ㄊㄨˋ 兔</button>
+            <button class="preset-chip" data-i="ㄒ" data-m="ㄧ" data-f="ㄠ" data-t="ˇ">ㄒㄧㄠˇ 小</button>
+          </div>
+        </div>
+
+        <div class="picker-grid">
+          <div class="picker-group card">
+            <h3>1️⃣ 聲母 (Initials)</h3>
+            <div id="grid-initials" class="symbol-grid"></div>
+          </div>
+          <div class="picker-group card">
+            <h3>2️⃣ 介音 (Medials)</h3>
+            <div id="grid-medials" class="symbol-grid"></div>
+            <h3 class="mt-sm">4️⃣ 聲調 (Tones)</h3>
+            <div id="grid-tones" class="symbol-grid tone-grid"></div>
+          </div>
+          <div class="picker-group card">
+            <h3>3️⃣ 韻母 (Finals)</h3>
+            <div id="grid-finals" class="symbol-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LISTENING & MATCHING GAME -->
+      <section id="panel-match" class="panel">
+        <div class="card game-card">
+          <div class="game-header">
+            <h2>🐟 聽聽摩卡唸什麼？</h2>
+            <p class="game-sub">點喇叭聽聲音，再選出對的注音卡片！</p>
+          </div>
+          <div class="listen-controls">
+            <button id="btn-play-quiz" class="btn btn-primary btn-xl">🔊 再聽一次</button>
+            <button id="btn-next-quiz" class="btn btn-secondary">➡️ 下一題</button>
+          </div>
+          <div id="quiz-options" class="quiz-options"></div>
+          <div id="quiz-feedback" class="feedback-banner" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 3. TONE ROLLERCOASTER -->
+      <section id="panel-tones" class="panel">
+        <div class="card tone-card">
+          <h2>🎢 摩卡的聲調雲霄飛車</h2>
+          <p class="game-sub">點點看不同聲調，聽聽聲音怎麼變化！</p>
+
+          <div class="tone-word-picker">
+            <span>換個音玩玩：</span>
+            <button class="tone-base-btn active" data-base="ma">ㄇㄚ (媽/麻/馬/罵/嗎)</button>
+            <button class="tone-base-btn" data-base="ba">ㄅㄚ (八/拔/把/爸/吧)</button>
+            <button class="tone-base-btn" data-base="yi">ㄧ (一/姨/椅/億)</button>
+          </div>
+
+          <div class="rollercoaster-track" id="tone-track">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="tone-challenge card-inner">
+            <h3>🎯 聲調小挑戰</h3>
+            <div class="challenge-row">
+              <button id="btn-tone-quiz-play" class="btn btn-primary">🔊 聽聽看是第幾聲？</button>
+              <div id="tone-quiz-choices" class="tone-quiz-choices"></div>
+            </div>
+            <div id="tone-quiz-feedback" class="feedback-banner"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SYMBOL TRACING GAME -->
+      <section id="panel-trace" class="panel">
+        <div class="card trace-card">
+          <div class="trace-top">
+            <div>
+              <h2>✏️ 跟著摩卡描注音</h2>
+              <p class="game-sub">用手指或滑鼠描寫，寫完按「完成」拿小魚乾！</p>
+            </div>
+            <div class="trace-current-controls">
+              <button id="btn-trace-speak" class="btn btn-secondary">🔊 聽發音</button>
+              <button id="btn-trace-clear" class="btn btn-ghost">🧹 重寫</button>
+              <button id="btn-trace-done" class="btn btn-primary">⭐ 我寫好了！</button>
+            </div>
+          </div>
+
+          <div class="trace-workspace">
+            <div class="canvas-wrap">
+              <canvas id="trace-canvas" width="360" height="360"></canvas>
+            </div>
+            <div class="trace-sidebar">
+              <div class="color-picker-row">
+                <span>畫筆顏色：</span>
+                <button class="color-dot active" data-color="#FF6B6B" style="background:#FF6B6B"></button>
+                <button class="color-dot" data-color="#FF9F43" style="background:#FF9F43"></button>
+                <button class="color-dot" data-color="#1DD1A1" style="background:#1DD1A1"></button>
+                <button class="color-dot" data-color="#54A0FF" style="background:#54A0FF"></button>
+                <button class="color-dot" data-color="#5F27CD" style="background:#5F27CD"></button>
+              </div>
+              <div id="trace-symbol-picker" class="trace-symbol-picker"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SHORT STORIES TO READ ALOUD -->
+      <section id="panel-stories" class="panel">
+        <div class="card stories-card">
+          <div class="stories-header">
+            <h2>📖 摩卡的小故事時間</h2>
+            <p class="game-sub">大聲唸出來給爸爸聽！不會唸的字可以點一下聽聲音喔～</p>
+          </div>
+
+          <div id="story-tabs" class="story-tabs"></div>
+
+          <article id="story-reader" class="story-reader"></article>
+
+          <div class="story-actions">
+            <button id="btn-read-story" class="btn btn-secondary">🔊 摩卡唸整篇</button>
+            <button id="btn-finish-story" class="btn btn-primary">🎉 我唸完了！(+3 小魚乾)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Celebration Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

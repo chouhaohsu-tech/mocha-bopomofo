@@ -1,0 +1,539 @@
+(() => {
+  const DATA = window.BOPOMOFO_DATA;
+
+  // --- State ---
+  let stars = Number(localStorage.getItem('mocha_bopomofo_stars') || '0');
+  const blendState = { initial: 'ㄇ', medial: '', final: 'ㄠ', tone: '' };
+  let quizAnswer = null;
+  let quizLocked = false;
+  let currentToneBase = 'ma';
+  let toneQuizTarget = null;
+  let currentTraceSymbol = 'ㄅ';
+  let traceColor = '#FF6B6B';
+  let isDrawing = false;
+  let hasDrawnStroke = false;
+  let currentStoryIdx = 0;
+
+  // --- DOM Helpers ---
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  // --- Speech Synthesis (zh-TW) ---
+  function speakZh(text, rate = 0.85) {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'zh-TW';
+    utter.rate = rate;
+    utter.pitch = 1.1;
+    const voices = window.speechSynthesis.getVoices();
+    const zhVoice =
+      voices.find((v) => v.lang.toLowerCase() === 'zh-tw') ||
+      voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+    if (zhVoice) utter.voice = zhVoice;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // --- Rewards & Mocha Speech ---
+  function updateStars(delta, message) {
+    stars += delta;
+    localStorage.setItem('mocha_bopomofo_stars', String(stars));
+    $('#star-count').textContent = stars;
+    if (message) {
+      showToast(message);
+      setMochaSpeech(message);
+    }
+  }
+
+  function setMochaSpeech(text) {
+    $('#mocha-speech').textContent = text;
+  }
+
+  let toastTimer = null;
+  function showToast(text) {
+    const el = $('#toast');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+  }
+
+  // --- Tabs ---
+  function initTabs() {
+    $$('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        $$('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
+        $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${target}`));
+
+        if (target === 'match' && !quizAnswer) {
+          nextQuizQuestion();
+        }
+        if (target === 'trace') {
+          drawTraceGuide();
+        }
+      });
+    });
+
+    $('#mocha-mascot').addEventListener('click', () => {
+      const lines = [
+        '喵嗚～妳好棒！',
+        '摩卡最喜歡跟妳一起玩注音了！',
+        '加油加油，再賺小魚乾！',
+        '喵～點點看不同聲音吧！'
+      ];
+      const msg = lines[Math.floor(Math.random() * lines.length)];
+      setMochaSpeech(msg);
+      speakZh('喵嗚，加油！', 1.0);
+    });
+  }
+
+  // --- 1. Sound Blending Mixer ---
+  function getCurrentSyllable() {
+    const { initial, medial, final, tone } = blendState;
+    if (tone === '˙') {
+      return `˙${initial}${medial}${final}`;
+    }
+    return `${initial}${medial}${final}${tone}`;
+  }
+
+  function getLookupKey() {
+    const { initial, medial, final, tone } = blendState;
+    return `${initial}${medial}${final}${tone}`;
+  }
+
+  function renderBlender() {
+    $('#slot-initial').textContent = blendState.initial;
+    $('#slot-medial').textContent = blendState.medial;
+    $('#slot-final').textContent = blendState.final;
+    $('#slot-tone').textContent = blendState.tone;
+
+    const key = getLookupKey();
+    const match = DATA.syllableDict[key];
+    const hintBox = $('#blend-word-hint');
+    if (match) {
+      hintBox.innerHTML = `<span class="hint-emoji">${match.emoji}</span><span class="hint-char">${match.char}</span>`;
+      hintBox.style.opacity = '1';
+    } else {
+      hintBox.innerHTML = `<span class="hint-emoji">🐾</span><span class="hint-char">${getCurrentSyllable() || '？'}</span>`;
+      hintBox.style.opacity = '0.85';
+    }
+
+    // Highlight selected buttons
+    $$('#grid-initials .sym-btn').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.sym === blendState.initial)
+    );
+    $$('#grid-medials .sym-btn').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.sym === blendState.medial)
+    );
+    $$('#grid-finals .sym-btn').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.sym === blendState.final)
+    );
+    $$('#grid-tones .sym-btn').forEach((b) =>
+      b.classList.toggle('selected', b.dataset.sym === blendState.tone)
+    );
+  }
+
+  function speakCurrentBlend() {
+    const key = getLookupKey();
+    const match = DATA.syllableDict[key];
+    if (match) {
+      speakZh(match.char, 0.8);
+      setMochaSpeech(`喵～這是「${match.char}」(${key})！`);
+      return;
+    }
+    // Fallback: speak individual parts clearly
+    const parts = [blendState.initial, blendState.medial, blendState.final]
+      .filter(Boolean)
+      .map((s) => DATA.symbolSpeech[s] || s)
+      .join(' ');
+    if (parts) {
+      speakZh(parts, 0.85);
+      setMochaSpeech(`拼起來試試看：${getCurrentSyllable()}`);
+    }
+  }
+
+  function initBlender() {
+    const createButtons = (containerId, list, key) => {
+      const container = $(containerId);
+      list.forEach((sym) => {
+        const btn = document.createElement('button');
+        btn.className = 'sym-btn';
+        btn.textContent = sym;
+        btn.dataset.sym = sym;
+        btn.addEventListener('click', () => {
+          blendState[key] = blendState[key] === sym ? '' : sym;
+          renderBlender();
+          speakZh(DATA.symbolSpeech[sym] || sym, 0.9);
+        });
+        container.appendChild(btn);
+      });
+    };
+
+    createButtons('#grid-initials', DATA.initials, 'initial');
+    createButtons('#grid-medials', DATA.medials, 'medial');
+    createButtons('#grid-finals', DATA.finals, 'final');
+
+    const toneGrid = $('#grid-tones');
+    DATA.tones.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.className = 'sym-btn tone-btn';
+      btn.textContent = t.mark ? `${t.mark} ${t.label}` : t.label;
+      btn.dataset.sym = t.mark;
+      btn.addEventListener('click', () => {
+        blendState.tone = t.mark;
+        renderBlender();
+        speakCurrentBlend();
+      });
+      toneGrid.appendChild(btn);
+    });
+
+    $('#btn-speak-blend').addEventListener('click', speakCurrentBlend);
+
+    $('#btn-clear-blend').addEventListener('click', () => {
+      blendState.initial = '';
+      blendState.medial = '';
+      blendState.final = '';
+      blendState.tone = '';
+      renderBlender();
+    });
+
+    $('#btn-random-blend').addEventListener('click', () => {
+      const keys = Object.keys(DATA.syllableDict);
+      const pick = keys[Math.floor(Math.random() * keys.length)];
+      const chars = Array.from(pick);
+      blendState.initial = '';
+      blendState.medial = '';
+      blendState.final = '';
+      blendState.tone = '';
+      chars.forEach((ch) => {
+        if (DATA.initials.includes(ch)) blendState.initial = ch;
+        else if (DATA.medials.includes(ch)) blendState.medial = ch;
+        else if (DATA.finals.includes(ch)) blendState.final = ch;
+        else blendState.tone = ch;
+      });
+      renderBlender();
+      speakCurrentBlend();
+    });
+
+    $$('.preset-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        blendState.initial = chip.dataset.i || '';
+        blendState.medial = chip.dataset.m || '';
+        blendState.final = chip.dataset.f || '';
+        blendState.tone = chip.dataset.t || '';
+        renderBlender();
+        speakCurrentBlend();
+      });
+    });
+
+    renderBlender();
+  }
+
+  // --- 2. Listening & Matching Game ---
+  function nextQuizQuestion() {
+    quizLocked = false;
+    $('#quiz-feedback').textContent = '';
+    const entries = Object.entries(DATA.syllableDict);
+    const shuffled = entries.sort(() => Math.random() - 0.5).slice(0, 4);
+    quizAnswer = shuffled[Math.floor(Math.random() * shuffled.length)];
+
+    const optionsWrap = $('#quiz-options');
+    optionsWrap.innerHTML = '';
+
+    shuffled.forEach(([bpm, info]) => {
+      const card = document.createElement('button');
+      card.className = 'quiz-card';
+      card.innerHTML = `
+        <div class="quiz-bpm">${bpm}</div>
+        <div class="quiz-hint">${info.emoji}</div>
+      `;
+      card.addEventListener('click', () => {
+        if (quizLocked) return;
+        if (bpm === quizAnswer[0]) {
+          quizLocked = true;
+          card.classList.add('correct');
+          $('#quiz-feedback').textContent = `🎉 答對了！是「${info.char}」(${bpm})！`;
+          updateStars(1, '🐟 好棒！摩卡獲得 1 個小魚乾！');
+          speakZh(`答對了！${info.char}`, 0.9);
+        } else {
+          card.classList.add('wrong');
+          $('#quiz-feedback').textContent = '再聽一次看看喔～';
+          speakZh(quizAnswer[1].char, 0.8);
+        }
+      });
+      optionsWrap.appendChild(card);
+    });
+
+    speakZh(quizAnswer[1].char, 0.8);
+  }
+
+  function initQuiz() {
+    $('#btn-play-quiz').addEventListener('click', () => {
+      if (quizAnswer) speakZh(quizAnswer[1].char, 0.8);
+    });
+    $('#btn-next-quiz').addEventListener('click', nextQuizQuestion);
+  }
+
+  // --- 3. Tone Rollercoaster ---
+  function renderToneTrack() {
+    const list = DATA.toneSets[currentToneBase];
+    const track = $('#tone-track');
+    track.innerHTML = '';
+
+    list.forEach((item) => {
+      const tile = document.createElement('button');
+      tile.className = 'tone-tile';
+      tile.innerHTML = `
+        <div class="tone-mark-big">${item.mark}</div>
+        <div class="tone-name">${item.name}</div>
+        <div class="tone-example">${item.bpm}</div>
+        <div>${item.emoji} ${item.char}</div>
+        <div class="tone-curve">${item.curve}</div>
+      `;
+      tile.addEventListener('click', () => {
+        speakZh(item.char, 0.8);
+        setMochaSpeech(`聽聽看：${item.name}的「${item.char}」!`);
+      });
+      track.appendChild(tile);
+    });
+
+    renderToneQuizChoices();
+  }
+
+  function renderToneQuizChoices() {
+    const list = DATA.toneSets[currentToneBase];
+    const wrap = $('#tone-quiz-choices');
+    wrap.innerHTML = '';
+    list.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-ghost';
+      btn.textContent = `${item.mark} ${item.name.split(' ')[0]}`;
+      btn.addEventListener('click', () => {
+        if (!toneQuizTarget) {
+          $('#tone-quiz-feedback').textContent = '先按左邊的「聽聽看是第幾聲」喔！';
+          return;
+        }
+        if (item.tone === toneQuizTarget.tone) {
+          $('#tone-quiz-feedback').textContent = `🌟 太厲害了！是${item.name}「${item.char}」！`;
+          updateStars(1, '🐟 聲調大師！+1 小魚乾！');
+          toneQuizTarget = null;
+        } else {
+          $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
+          speakZh(toneQuizTarget.char, 0.78);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function initTones() {
+    $$('.tone-base-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('.tone-base-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentToneBase = btn.dataset.base;
+        toneQuizTarget = null;
+        $('#tone-quiz-feedback').textContent = '';
+        renderToneTrack();
+      });
+    });
+
+    $('#btn-tone-quiz-play').addEventListener('click', () => {
+      const list = DATA.toneSets[currentToneBase];
+      toneQuizTarget = list[Math.floor(Math.random() * list.length)];
+      $('#tone-quiz-feedback').textContent = '仔細聽喔，是哪一個聲調呢？';
+      speakZh(toneQuizTarget.char, 0.78);
+    });
+
+    renderToneTrack();
+  }
+
+  // --- 4. Symbol Tracing Canvas ---
+  function drawTraceGuide() {
+    const canvas = $('#trace-canvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    hasDrawnStroke = false;
+
+    // Crosshair grid
+    ctx.save();
+    ctx.strokeStyle = '#F0DEC4';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 16);
+    ctx.lineTo(w / 2, h - 16);
+    ctx.moveTo(16, h / 2);
+    ctx.lineTo(w - 16, h / 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Faint symbol guide
+    ctx.save();
+    ctx.font = '900 220px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(230, 149, 63, 0.16)';
+    ctx.fillText(currentTraceSymbol, w / 2, h / 2 + 10);
+    ctx.strokeStyle = 'rgba(230, 149, 63, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 6]);
+    ctx.strokeText(currentTraceSymbol, w / 2, h / 2 + 10);
+    ctx.restore();
+  }
+
+  function initTrace() {
+    const canvas = $('#trace-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      hasDrawnStroke = true;
+      canvas.setPointerCapture(e.pointerId);
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = traceColor;
+      ctx.lineWidth = 16;
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    const stopDraw = () => {
+      isDrawing = false;
+    };
+    canvas.addEventListener('pointerup', stopDraw);
+    canvas.addEventListener('pointercancel', stopDraw);
+
+    $$('.color-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        $$('.color-dot').forEach((d) => d.classList.remove('active'));
+        dot.classList.add('active');
+        traceColor = dot.dataset.color;
+      });
+    });
+
+    const allSymbols = [...DATA.initials, ...DATA.medials, ...DATA.finals];
+    const picker = $('#trace-symbol-picker');
+    allSymbols.forEach((sym) => {
+      const btn = document.createElement('button');
+      btn.className = 'sym-btn';
+      btn.textContent = sym;
+      btn.classList.toggle('selected', sym === currentTraceSymbol);
+      btn.addEventListener('click', () => {
+        currentTraceSymbol = sym;
+        $$('#trace-symbol-picker .sym-btn').forEach((b) =>
+          b.classList.toggle('selected', b.textContent === sym)
+        );
+        drawTraceGuide();
+        speakZh(DATA.symbolSpeech[sym] || sym, 0.9);
+      });
+      picker.appendChild(btn);
+    });
+
+    $('#btn-trace-clear').addEventListener('click', drawTraceGuide);
+    $('#btn-trace-speak').addEventListener('click', () => {
+      speakZh(DATA.symbolSpeech[currentTraceSymbol] || currentTraceSymbol, 0.85);
+    });
+    $('#btn-trace-done').addEventListener('click', () => {
+      if (!hasDrawnStroke) {
+        showToast('先用手指描寫看看喔！✏️');
+        return;
+      }
+      updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
+      speakZh(`寫得真棒！${DATA.symbolSpeech[currentTraceSymbol] || ''}`, 0.9);
+    });
+
+    drawTraceGuide();
+  }
+
+  // --- 5. Short Stories to Read Aloud ---
+  function renderStory() {
+    const story = DATA.stories[currentStoryIdx];
+    const reader = $('#story-reader');
+    reader.innerHTML = `<h3 class="story-title">${story.title}</h3>`;
+
+    story.sentences.forEach((sentence) => {
+      const p = document.createElement('p');
+      p.className = 'story-sentence';
+      sentence.forEach((token) => {
+        if (!token.b) {
+          const span = document.createElement('span');
+          span.textContent = token.c;
+          p.appendChild(span);
+          return;
+        }
+        const wordBtn = document.createElement('span');
+        wordBtn.className = 'story-word';
+        wordBtn.innerHTML = `<ruby>${token.c}<rt>${token.b}</rt></ruby>`;
+        wordBtn.addEventListener('click', () => {
+          speakZh(token.c, 0.75);
+        });
+        p.appendChild(wordBtn);
+      });
+      reader.appendChild(p);
+    });
+  }
+
+  function initStories() {
+    const tabs = $('#story-tabs');
+    DATA.stories.forEach((story, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `story-tab ${idx === 0 ? 'active' : ''}`;
+      btn.textContent = story.title;
+      btn.addEventListener('click', () => {
+        currentStoryIdx = idx;
+        $$('.story-tab').forEach((b, i) => b.classList.toggle('active', i === idx));
+        renderStory();
+      });
+      tabs.appendChild(btn);
+    });
+
+    $('#btn-read-story').addEventListener('click', () => {
+      const story = DATA.stories[currentStoryIdx];
+      const fullText = story.sentences
+        .map((s) => s.map((t) => t.c).join(''))
+        .join(' ');
+      speakZh(fullText, 0.8);
+    });
+
+    $('#btn-finish-story').addEventListener('click', () => {
+      updateStars(3, '🎉 唸完故事啦！摩卡送妳 3 個小魚乾！');
+      speakZh('好棒喔，故事唸完了！', 0.9);
+    });
+
+    renderStory();
+  }
+
+  // --- Boot ---
+  updateStars(0);
+  initTabs();
+  initBlender();
+  initQuiz();
+  initTones();
+  initTrace();
+  initStories();
+})();
