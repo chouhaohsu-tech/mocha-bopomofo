@@ -142,21 +142,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=32`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=33`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=32`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=33`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=32`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=33`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -177,11 +177,60 @@
     }, 35);
   }
 
-  // --- Rewards & Mocha Speech ---
+  // --- Rewards & Mocha Speech + Flying Fish Animation ---
+  function feedMochaAnimation(count = 1) {
+    const mochaEl = $('#mocha-mascot');
+    const rewardsEl = $('.rewards-box');
+    if (!mochaEl || !rewardsEl) return;
+
+    const mRect = mochaEl.getBoundingClientRect();
+    const rRect = rewardsEl.getBoundingClientRect();
+    const targetX = mRect.left + mRect.width / 2 - 16;
+    const targetY = mRect.top + mRect.height / 2 - 10;
+
+    for (let i = 0; i < Math.min(count, 4); i++) {
+      setTimeout(() => {
+        const fish = document.createElement('span');
+        fish.className = 'flying-fish';
+        fish.textContent = '🐟';
+        const startX = rRect.left + rRect.width / 2 - 16;
+        const startY = rRect.top + rRect.height / 2 - 12;
+        fish.style.left = `${startX}px`;
+        fish.style.top = `${startY}px`;
+        document.body.appendChild(fish);
+
+        requestAnimationFrame(() => {
+          const dx = targetX - startX;
+          const dy = targetY - startY;
+          fish.style.transform = `translate(${dx}px, ${dy}px) scale(1.25) rotate(-15deg)`;
+          fish.style.opacity = '0.2';
+        });
+
+        setTimeout(() => {
+          fish.remove();
+          mochaEl.classList.remove('mocha-happy');
+          void mochaEl.offsetWidth;
+          mochaEl.classList.add('mocha-happy');
+
+          const heart = document.createElement('span');
+          heart.className = 'mocha-heart';
+          heart.textContent = '💕';
+          heart.style.left = `${targetX + 8}px`;
+          heart.style.top = `${mRect.top - 4}px`;
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 950);
+        }, 680);
+      }, i * 160);
+    }
+  }
+
   function updateStars(delta, message) {
     stars += delta;
     localStorage.setItem('mocha_bopomofo_stars', String(stars));
     $('#star-count').textContent = stars;
+    if (delta > 0) {
+      feedMochaAnimation(delta);
+    }
     if (message) {
       showToast(message);
       setMochaSpeech(message);
@@ -464,7 +513,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=32" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=33" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 
