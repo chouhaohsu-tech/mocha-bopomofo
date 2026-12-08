@@ -142,21 +142,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=29`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=30`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=29`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=30`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=29`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=30`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -310,14 +310,61 @@
     $('#btn-next-quiz').addEventListener('click', nextQuizQuestion);
   }
 
-  // --- 3. Symbol Tracing Canvas ---
+  // --- 3. Symbol Tracing Canvas (with Stroke Order & Writing Rating) ---
+  let userStrokeCanvas = null;
+  let demoAnimId = null;
+
+  function drawStrokeOrderHints(ctx, w, h) {
+    const strokes = DATA.strokeGuides && DATA.strokeGuides[currentTraceSymbol];
+    if (!strokes) return;
+
+    strokes.forEach((pts, idx) => {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 122, 89, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo((pts[0][0] / 100) * w, (pts[0][1] / 100) * h);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo((pts[i][0] / 100) * w, (pts[i][1] / 100) * h);
+      }
+      ctx.stroke();
+
+      const sx = (pts[0][0] / 100) * w;
+      const sy = (pts[0][1] / 100) * h;
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#FF7A59';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 13px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(idx + 1), sx, sy + 0.5);
+      ctx.restore();
+    });
+  }
+
   function drawTraceGuide() {
+    cancelAnimationFrame(demoAnimId);
     const canvas = $('#trace-canvas');
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     hasDrawnStroke = false;
+
+    if (!userStrokeCanvas) {
+      userStrokeCanvas = document.createElement('canvas');
+      userStrokeCanvas.width = w;
+      userStrokeCanvas.height = h;
+    }
+    userStrokeCanvas.getContext('2d').clearRect(0, 0, w, h);
+
+    const ratingEl = $('#trace-rating');
+    if (ratingEl) ratingEl.classList.add('hidden');
 
     // Crosshair grid
     ctx.save();
@@ -344,6 +391,103 @@
     ctx.setLineDash([6, 6]);
     ctx.strokeText(currentTraceSymbol, w / 2, h / 2 + 10);
     ctx.restore();
+
+    drawStrokeOrderHints(ctx, w, h);
+  }
+
+  function playStrokeDemo() {
+    const strokes = DATA.strokeGuides && DATA.strokeGuides[currentTraceSymbol];
+    if (!strokes || !strokes.length) return;
+    drawTraceGuide();
+
+    const canvas = $('#trace-canvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+
+    let sIdx = 0;
+    let segIdx = 0;
+    let t = 0;
+
+    const step = () => {
+      if (sIdx >= strokes.length) return;
+      const pts = strokes[sIdx];
+      if (segIdx >= pts.length - 1) {
+        sIdx++;
+        segIdx = 0;
+        t = 0;
+        demoAnimId = requestAnimationFrame(step);
+        return;
+      }
+
+      const p1 = [(pts[segIdx][0] / 100) * w, (pts[segIdx][1] / 100) * h];
+      const p2 = [(pts[segIdx + 1][0] / 100) * w, (pts[segIdx + 1][1] / 100) * h];
+      const nextT = Math.min(1, t + 0.08);
+
+      ctx.save();
+      ctx.strokeStyle = '#38B6A3';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t);
+      ctx.lineTo(p1[0] + (p2[0] - p1[0]) * nextT, p1[1] + (p2[1] - p1[1]) * nextT);
+      ctx.stroke();
+      ctx.restore();
+
+      t = nextT;
+      if (t >= 1) {
+        segIdx++;
+        t = 0;
+      }
+      demoAnimId = requestAnimationFrame(step);
+    };
+
+    demoAnimId = requestAnimationFrame(step);
+  }
+
+  function rateTracing() {
+    const w = 360;
+    const h = 360;
+    const targetCanvas = document.createElement('canvas');
+    targetCanvas.width = w;
+    targetCanvas.height = h;
+    const tCtx = targetCanvas.getContext('2d');
+    tCtx.font = '900 220px "Noto Sans TC", sans-serif';
+    tCtx.textAlign = 'center';
+    tCtx.textBaseline = 'middle';
+    tCtx.lineJoin = 'round';
+    tCtx.strokeStyle = '#000';
+    tCtx.lineWidth = 26;
+    tCtx.strokeText(currentTraceSymbol, w / 2, h / 2 + 10);
+    tCtx.fillStyle = '#000';
+    tCtx.fillText(currentTraceSymbol, w / 2, h / 2 + 10);
+
+    const tData = tCtx.getImageData(0, 0, w, h).data;
+    const uData = userStrokeCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+
+    let targetPixels = 0;
+    let userPixels = 0;
+    let overlapPixels = 0;
+
+    for (let i = 3; i < tData.length; i += 4) {
+      const isT = tData[i] > 50;
+      const isU = uData[i] > 50;
+      if (isT) targetPixels++;
+      if (isU) userPixels++;
+      if (isT && isU) overlapPixels++;
+    }
+
+    const coverage = targetPixels ? overlapPixels / targetPixels : 0;
+    const precision = userPixels ? overlapPixels / userPixels : 0;
+    const score = coverage * 0.55 + precision * 0.45;
+
+    if (score >= 0.48 && coverage >= 0.35) {
+      return { stars: 3, treats: 2, msg: '⭐⭐⭐ 太完美了！摩卡給妳 3 顆星！(+2 小魚乾)' };
+    }
+    if (score >= 0.28 && coverage >= 0.2) {
+      return { stars: 2, treats: 1, msg: '⭐⭐ 寫得很棒喔！再貼近虛線一點就 3 顆星啦！(+1 小魚乾)' };
+    }
+    return { stars: 1, treats: 1, msg: '⭐ 不錯喔！試著跟著數字 1→2 慢慢描！(+1 小魚乾)' };
   }
 
   function initTrace() {
@@ -360,28 +504,34 @@
       };
     };
 
+    let lastPos = null;
     canvas.addEventListener('pointerdown', (e) => {
+      cancelAnimationFrame(demoAnimId);
       isDrawing = true;
       hasDrawnStroke = true;
       canvas.setPointerCapture(e.pointerId);
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = traceColor;
-      ctx.lineWidth = 16;
+      lastPos = getPos(e);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (!isDrawing) return;
+      if (!isDrawing || !lastPos) return;
       const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
+      [ctx, userStrokeCanvas.getContext('2d')].forEach((c) => {
+        c.beginPath();
+        c.moveTo(lastPos.x, lastPos.y);
+        c.lineTo(pos.x, pos.y);
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.strokeStyle = traceColor;
+        c.lineWidth = 16;
+        c.stroke();
+      });
+      lastPos = pos;
     });
 
     const stopDraw = () => {
       isDrawing = false;
+      lastPos = null;
     };
     canvas.addEventListener('pointerup', stopDraw);
     canvas.addEventListener('pointercancel', stopDraw);
@@ -420,6 +570,10 @@
       picker.appendChild(btn);
     });
 
+    $('#btn-trace-demo').addEventListener('click', () => {
+      playPop();
+      playStrokeDemo();
+    });
     $('#btn-trace-clear').addEventListener('click', drawTraceGuide);
     $('#btn-trace-speak').addEventListener('click', () => {
       speakExample(currentTraceSymbol);
@@ -429,8 +583,12 @@
         showToast('先用手指描寫看看喔！✏️');
         return;
       }
+      const res = rateTracing();
+      const ratingEl = $('#trace-rating');
+      ratingEl.textContent = res.msg;
+      ratingEl.classList.remove('hidden');
       playSuccess();
-      updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
+      updateStars(res.treats, res.msg);
       speakExample(currentTraceSymbol);
     });
 
@@ -443,7 +601,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=29" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=30" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 
