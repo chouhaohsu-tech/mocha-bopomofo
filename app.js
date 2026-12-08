@@ -104,6 +104,45 @@
     window.speechSynthesis.onvoiceschanged = pickBestZhVoice;
   }
 
+  let currentAudio = null;
+  function playAudioFile(src, fallbackText, rate = 0.88) {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    const audio = new Audio(src);
+    currentAudio = audio;
+    audio.onerror = () => {
+      if (fallbackText) speakZh(fallbackText, rate);
+    };
+    audio.play().catch(() => {
+      if (fallbackText) speakZh(fallbackText, rate);
+    });
+  }
+
+  function speakSymbol(sym) {
+    if (!sym) return;
+    const hex = sym.codePointAt(0).toString(16);
+    playAudioFile(`audio/sym_${hex}.mp3?v=5`, DATA.symbolSpeech[sym] || sym, 0.9);
+  }
+
+  function speakChar(ch) {
+    if (!ch) return;
+    if (Array.from(ch).length === 1) {
+      const hex = ch.codePointAt(0).toString(16);
+      playAudioFile(`audio/ch_${hex}.mp3?v=5`, ch, 0.85);
+    } else {
+      speakZh(ch, 0.85);
+    }
+  }
+
+  function speakClip(clipKey, fallbackText) {
+    playAudioFile(`audio/${clipKey}.mp3?v=5`, fallbackText, 0.85);
+  }
+
   let speakTimer = null;
   function speakZh(text, rate = 0.88) {
     if (!('speechSynthesis' in window) || !text) return;
@@ -175,7 +214,7 @@
       ];
       const msg = lines[Math.floor(Math.random() * lines.length)];
       setMochaSpeech(msg);
-      speakZh('喵嗚，加油！', 1.0);
+      speakClip('meow', '喵嗚，加油！');
     });
   }
 
@@ -246,7 +285,7 @@
     const key = getLookupKey();
     const match = DATA.syllableDict[key];
     if (match) {
-      speakZh(match.char, 0.8);
+      speakChar(match.char);
       setMochaSpeech(`喵～這是「${match.char}」(${key})！`);
       return;
     }
@@ -273,7 +312,7 @@
           playPop();
           blendState[key] = blendState[key] === sym ? '' : sym;
           renderBlender();
-          speakZh(DATA.symbolSpeech[sym] || sym, 0.9);
+          speakSymbol(sym);
         });
         container.appendChild(btn);
       });
@@ -369,23 +408,23 @@
           playSuccess();
           $('#quiz-feedback').textContent = `🎉 答對了！是「${info.char}」(${bpm})！`;
           updateStars(1, '🐟 好棒！摩卡獲得 1 個小魚乾！');
-          speakZh(`答對了！${info.char}`, 0.9);
+          speakChar(info.char);
         } else {
           card.classList.add('wrong');
           playTryAgain();
           $('#quiz-feedback').textContent = '再聽一次看看喔～';
-          speakZh(quizAnswer[1].char, 0.82);
+          speakChar(quizAnswer[1].char);
         }
       });
       optionsWrap.appendChild(card);
     });
 
-    speakZh(quizAnswer[1].char, 0.8);
+    speakChar(quizAnswer[1].char);
   }
 
   function initQuiz() {
     $('#btn-play-quiz').addEventListener('click', () => {
-      if (quizAnswer) speakZh(quizAnswer[1].char, 0.8);
+      if (quizAnswer) speakChar(quizAnswer[1].char);
     });
     $('#btn-next-quiz').addEventListener('click', nextQuizQuestion);
   }
@@ -407,7 +446,7 @@
         <div class="tone-curve">${item.curve}</div>
       `;
       tile.addEventListener('click', () => {
-        speakZh(item.char, 0.8);
+        speakChar(item.char);
         setMochaSpeech(`聽聽看：${item.name}的「${item.char}」!`);
       });
       track.appendChild(tile);
@@ -437,7 +476,7 @@
         } else {
           playTryAgain();
           $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
-          speakZh(toneQuizTarget.char, 0.8);
+          speakChar(toneQuizTarget.char);
         }
       });
       wrap.appendChild(btn);
@@ -460,7 +499,7 @@
       const list = DATA.toneSets[currentToneBase];
       toneQuizTarget = list[Math.floor(Math.random() * list.length)];
       $('#tone-quiz-feedback').textContent = '仔細聽喔，是哪一個聲調呢？';
-      speakZh(toneQuizTarget.char, 0.78);
+      speakChar(toneQuizTarget.char);
     });
 
     renderToneTrack();
@@ -563,14 +602,14 @@
           b.classList.toggle('selected', b.textContent === sym)
         );
         drawTraceGuide();
-        speakZh(DATA.symbolSpeech[sym] || sym, 0.9);
+        speakSymbol(sym);
       });
       picker.appendChild(btn);
     });
 
     $('#btn-trace-clear').addEventListener('click', drawTraceGuide);
     $('#btn-trace-speak').addEventListener('click', () => {
-      speakZh(DATA.symbolSpeech[currentTraceSymbol] || currentTraceSymbol, 0.85);
+      speakSymbol(currentTraceSymbol);
     });
     $('#btn-trace-done').addEventListener('click', () => {
       if (!hasDrawnStroke) {
@@ -579,7 +618,7 @@
       }
       playSuccess();
       updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
-      speakZh(`寫得真棒！${DATA.symbolSpeech[currentTraceSymbol] || ''}`, 0.9);
+      speakSymbol(currentTraceSymbol);
     });
 
     drawTraceGuide();
@@ -606,7 +645,7 @@
         wordBtn.innerHTML = `<span class="story-char">${token.c}</span><span class="story-bpm">${formatVerticalBopomofoHTML(token.b)}</span>`;
         wordBtn.addEventListener('click', () => {
           playPop();
-          speakZh(token.c, 0.78);
+          speakChar(token.c);
         });
         p.appendChild(wordBtn);
       });
@@ -633,13 +672,13 @@
       const fullText = story.sentences
         .map((s) => s.map((t) => t.c).join(''))
         .join(' ');
-      speakZh(fullText, 0.8);
+      speakClip(`story_${currentStoryIdx}`, fullText);
     });
 
     $('#btn-finish-story').addEventListener('click', () => {
       playSuccess();
       updateStars(3, '🎉 唸完故事啦！摩卡送妳 3 個小魚乾！');
-      speakZh('好棒喔，故事唸完了！', 0.9);
+      speakClip('story_done', '好棒喔，故事唸完了！');
     });
 
     renderStory();
