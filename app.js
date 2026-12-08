@@ -61,7 +61,7 @@
   }
 
   function playMeow() {
-    const meow = new Audio('audio/meow_cat.mp3?v=35');
+    const meow = new Audio('audio/meow_cat.mp3?v=36');
     meow.volume = 0.8;
     meow.play().catch(() => {});
   }
@@ -148,21 +148,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=35`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=36`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=35`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=36`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=35`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=36`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -520,7 +520,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=35" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=36" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 

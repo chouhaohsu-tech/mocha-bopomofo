@@ -33,6 +33,7 @@ body {
   max-width: 1040px;
   margin: 0 auto;
   padding: 16px;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
 }
 
 /* Header */
@@ -879,38 +880,97 @@ body {
   display: none;
 }
 
-/* Responsive */
-@media (max-width: 860px) {
-  .picker-grid {
-    grid-template-columns: 1fr;
-  }
-  .rollercoaster-track {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Responsive: iPad / Tablet & iPhone / Mobile */
+@media (max-width: 900px) {
   .trace-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+  }
+  .story-illus {
+    max-width: 100%;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
+  .app-shell {
+    padding: 10px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .top-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .mocha-avatar {
+    width: 54px;
+    height: 54px;
+  }
+  .brand-text h1 {
+    font-size: 1.15rem;
+  }
+  .zh-sub {
+    display: inline-block;
+    font-size: 0.9rem;
+    margin-left: 0;
+  }
+  .speech-bubble {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+  }
+  .rewards-box {
+    padding: 6px 12px;
+    font-size: 1rem;
+    margin-left: auto;
+  }
   .mode-tabs {
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 8px;
+    margin: 12px 0;
   }
   .tab-btn {
-    padding: 8px 4px;
+    padding: 10px 6px;
+    min-height: 44px;
   }
   .tab-title {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
   }
   .tab-en {
     display: none;
   }
+  .card {
+    padding: 14px;
+    border-radius: 18px;
+  }
   .quiz-options {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .quiz-bpm {
+    font-size: 2rem;
+  }
+  .trace-workspace {
+    grid-template-columns: 1fr;
+  }
+  .trace-current-controls {
+    justify-content: center;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.98rem;
+  }
+  .btn-xl {
+    font-size: 1.15rem;
+    padding: 14px 24px;
   }
   .story-reader {
-    font-size: 1.35rem;
-    padding: 16px;
+    font-size: 1.25rem;
+    padding: 14px;
+    line-height: 2.3;
+  }
+  .story-char {
+    font-size: 1.6rem;
+  }
+  .story-bpm {
+    font-size: 0.72rem;
   }
 }
