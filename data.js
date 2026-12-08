@@ -156,6 +156,7 @@ window.BOPOMOFO_DATA = {
     {
       id: 'fish',
       title: '🐟 摩卡找小魚',
+      image: 'images/story_fish.jpg',
       sentences: [
         [
           { c: '小', b: 'ㄒㄧㄠˇ' }, { c: '貓', b: 'ㄇㄠ' }, { c: '摩', b: 'ㄇㄛˊ' }, { c: '卡', b: 'ㄎㄚˇ' },
@@ -175,6 +176,7 @@ window.BOPOMOFO_DATA = {
     {
       id: 'ball',
       title: '⚽ 摩卡的紅球',
+      image: 'images/story_ball.jpg',
       sentences: [
         [
           { c: '摩', b: 'ㄇㄛˊ' }, { c: '卡', b: 'ㄎㄚˇ' }, { c: '有', b: 'ㄧㄡˇ' },
@@ -195,6 +197,7 @@ window.BOPOMOFO_DATA = {
     {
       id: 'butterfly',
       title: '🦋 摩卡追蝴蝶',
+      image: 'images/story_butterfly.jpg',
       sentences: [
         [
           { c: '花', b: 'ㄏㄨㄚ' }, { c: '園', b: 'ㄩㄢˊ' }, { c: '裡', b: 'ㄌㄧˇ' },
@@ -216,6 +219,7 @@ window.BOPOMOFO_DATA = {
     {
       id: 'box',
       title: '📦 摩卡愛箱子',
+      image: 'images/story_box.jpg',
       sentences: [
         [
           { c: '家', b: 'ㄐㄧㄚ' }, { c: '裡', b: 'ㄌㄧˇ' }, { c: '來', b: 'ㄌㄞˊ' }, { c: '了', b: 'ㄌㄜ˙' },
@@ -236,6 +240,7 @@ window.BOPOMOFO_DATA = {
     {
       id: 'walk',
       title: '🐶 摩卡交朋友',
+      image: 'images/story_walk.jpg',
       sentences: [
         [
           { c: '今', b: 'ㄐㄧㄣ' }, { c: '天', b: 'ㄊㄧㄢ' }, { c: '天', b: 'ㄊㄧㄢ' }, { c: '氣', b: 'ㄑㄧˋ' },

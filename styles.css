@@ -752,6 +752,21 @@ body {
   color: var(--mocha-dark);
 }
 
+.story-illus-wrap {
+  margin: 0 0 18px;
+  text-align: center;
+}
+
+.story-illus {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 3px solid var(--border);
+  box-shadow: 0 6px 18px rgba(90, 51, 22, 0.1);
+}
+
 .story-sentence {
   margin: 0 0 14px;
 }
