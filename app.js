@@ -158,7 +158,7 @@
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=7`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=8`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -465,7 +465,7 @@
       `;
       tile.addEventListener('click', () => {
         if (item.tone === 5) {
-          speakClip(`tone_${currentToneBase}_5`, item.char, { volume: 0.78, playbackRate: 1.25, maxMs: 220 });
+          speakClip(`tone_${currentToneBase}_5`, item.char, { volume: 0.82, playbackRate: 1.08, maxMs: 360 });
         } else {
           speakChar(item.char);
         }
@@ -499,7 +499,7 @@
           playTryAgain();
           $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
           if (toneQuizTarget.tone === 5) {
-            speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char, { volume: 0.78, playbackRate: 1.25, maxMs: 220 });
+            speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char, { volume: 0.82, playbackRate: 1.08, maxMs: 360 });
           } else {
             speakChar(toneQuizTarget.char);
           }
@@ -526,7 +526,7 @@
       toneQuizTarget = list[Math.floor(Math.random() * list.length)];
       $('#tone-quiz-feedback').textContent = '仔細聽喔，是哪一個聲調呢？';
       if (toneQuizTarget.tone === 5) {
-        speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char, { volume: 0.78, playbackRate: 1.25, maxMs: 220 });
+        speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char, { volume: 0.82, playbackRate: 1.08, maxMs: 360 });
       } else {
         speakChar(toneQuizTarget.char);
       }
