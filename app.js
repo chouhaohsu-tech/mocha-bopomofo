@@ -18,20 +18,108 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-  // --- Speech Synthesis (zh-TW) ---
-  function speakZh(text, rate = 0.85) {
-    if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'zh-TW';
-    utter.rate = rate;
-    utter.pitch = 1.1;
+  // --- Web Audio API Sound Effects (Warm & Kid-Friendly) ---
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.12, delay = 0) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playPop() {
+    playTone(520, 0.07, 'sine', 0.09);
+  }
+
+  function playSuccess() {
+    playTone(523.25, 0.12, 'triangle', 0.12, 0);     // C5
+    playTone(659.25, 0.12, 'triangle', 0.12, 0.09);  // E5
+    playTone(783.99, 0.22, 'triangle', 0.14, 0.18);  // G5
+  }
+
+  function playTryAgain() {
+    playTone(320, 0.14, 'sine', 0.09, 0);
+    playTone(260, 0.18, 'sine', 0.09, 0.11);
+  }
+
+  // --- Speech Synthesis (Natural zh-TW Voice Selection) ---
+  let cachedZhVoice = null;
+
+  function pickBestZhVoice() {
+    if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices();
-    const zhVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'zh-tw') ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-    if (zhVoice) utter.voice = zhVoice;
-    window.speechSynthesis.speak(utter);
+    if (!voices.length) return null;
+
+    const scoreVoice = (v) => {
+      const lang = (v.lang || '').toLowerCase();
+      const name = (v.name || '').toLowerCase();
+      if (!lang.startsWith('zh') && !lang.includes('cmn')) return -1;
+
+      let score = 0;
+      if (lang === 'zh-tw' || lang === 'zh_tw' || lang.includes('hant')) score += 50;
+      else if (lang.startsWith('zh')) score += 10;
+
+      // Prefer natural / neural / cloud / Apple premium voices
+      if (name.includes('natural')) score += 40;
+      if (name.includes('online')) score += 30;
+      if (name.includes('google')) score += 25;
+      if (name.includes('hsiaochen') || name.includes('hsiaoyu') || name.includes('yunjhe')) score += 25;
+      if (name.includes('mei-jia') || name.includes('meijia') || name.includes('ya-ling')) score += 25;
+      if (!v.localService) score += 10;
+      return score;
+    };
+
+    const ranked = voices
+      .map((v) => ({ v, score: scoreVoice(v) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    cachedZhVoice = ranked.length ? ranked[0].v : null;
+    return cachedZhVoice;
+  }
+
+  if ('speechSynthesis' in window) {
+    pickBestZhVoice();
+    window.speechSynthesis.onvoiceschanged = pickBestZhVoice;
+  }
+
+  let speakTimer = null;
+  function speakZh(text, rate = 0.88) {
+    if (!('speechSynthesis' in window) || !text) return;
+    clearTimeout(speakTimer);
+    window.speechSynthesis.cancel();
+
+    // Small delay after cancel() prevents Chrome/Edge audio clipping
+    speakTimer = setTimeout(() => {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = rate;
+      utter.pitch = 1.0;
+      const voice = cachedZhVoice || pickBestZhVoice();
+      if (voice) utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    }, 35);
   }
 
   // --- Rewards & Mocha Speech ---
@@ -165,6 +253,7 @@
         btn.textContent = sym;
         btn.dataset.sym = sym;
         btn.addEventListener('click', () => {
+          playPop();
           blendState[key] = blendState[key] === sym ? '' : sym;
           renderBlender();
           speakZh(DATA.symbolSpeech[sym] || sym, 0.9);
@@ -256,13 +345,15 @@
         if (bpm === quizAnswer[0]) {
           quizLocked = true;
           card.classList.add('correct');
+          playSuccess();
           $('#quiz-feedback').textContent = `🎉 答對了！是「${info.char}」(${bpm})！`;
           updateStars(1, '🐟 好棒！摩卡獲得 1 個小魚乾！');
           speakZh(`答對了！${info.char}`, 0.9);
         } else {
           card.classList.add('wrong');
+          playTryAgain();
           $('#quiz-feedback').textContent = '再聽一次看看喔～';
-          speakZh(quizAnswer[1].char, 0.8);
+          speakZh(quizAnswer[1].char, 0.82);
         }
       });
       optionsWrap.appendChild(card);
@@ -318,12 +409,14 @@
           return;
         }
         if (item.tone === toneQuizTarget.tone) {
+          playSuccess();
           $('#tone-quiz-feedback').textContent = `🌟 太厲害了！是${item.name}「${item.char}」！`;
           updateStars(1, '🐟 聲調大師！+1 小魚乾！');
           toneQuizTarget = null;
         } else {
+          playTryAgain();
           $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
-          speakZh(toneQuizTarget.char, 0.78);
+          speakZh(toneQuizTarget.char, 0.8);
         }
       });
       wrap.appendChild(btn);
@@ -463,6 +556,7 @@
         showToast('先用手指描寫看看喔！✏️');
         return;
       }
+      playSuccess();
       updateStars(1, `⭐ 「${currentTraceSymbol}」寫得真漂亮！+1 小魚乾！`);
       speakZh(`寫得真棒！${DATA.symbolSpeech[currentTraceSymbol] || ''}`, 0.9);
     });
@@ -521,6 +615,7 @@
     });
 
     $('#btn-finish-story').addEventListener('click', () => {
+      playSuccess();
       updateStars(3, '🎉 唸完故事啦！摩卡送妳 3 個小魚乾！');
       speakZh('好棒喔，故事唸完了！', 0.9);
     });
