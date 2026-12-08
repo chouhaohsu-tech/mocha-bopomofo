@@ -60,7 +60,7 @@ window.BOPOMOFO_DATA = {
     'ㄨ': { word: '烏龜', emoji: '🐢' },
     'ㄩ': { word: '玉米', emoji: '🌽' },
     'ㄚ': { word: '鴨子', emoji: '🦆' },
-    'ㄛ': { word: '蝸牛', emoji: '🐌' },
+    'ㄛ': { word: '蘑菇', emoji: '🍄' },
     'ㄜ': { word: '鱷魚', emoji: '🐊' },
     'ㄝ': { word: '耶誕', emoji: '🎄' },
     'ㄞ': { word: '愛心', emoji: '❤️' },
