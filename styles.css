@@ -370,6 +370,9 @@ body {
 }
 
 .preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   background: #FFF;
   border: 2px solid var(--mocha-orange);
   border-radius: 999px;
@@ -379,6 +382,15 @@ body {
   font-weight: 700;
   color: var(--mocha-dark);
   cursor: pointer;
+}
+
+.preset-char {
+  font-size: 1.15rem;
+}
+
+.preset-bpm {
+  font-size: 0.65rem;
+  color: var(--primary-dark);
 }
 
 .preset-chip:hover {

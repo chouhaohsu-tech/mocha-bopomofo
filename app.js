@@ -326,7 +326,11 @@
     });
 
     $$('.preset-chip').forEach((chip) => {
+      const bpm = `${chip.dataset.i || ''}${chip.dataset.m || ''}${chip.dataset.f || ''}${chip.dataset.t || ''}`;
+      const charText = chip.textContent.trim().slice(-1);
+      chip.innerHTML = `<span class="preset-char">${charText}</span><span class="preset-bpm">${formatVerticalBopomofoHTML(bpm)}</span>`;
       chip.addEventListener('click', () => {
+        playPop();
         blendState.initial = chip.dataset.i || '';
         blendState.medial = chip.dataset.m || '';
         blendState.final = chip.dataset.f || '';
