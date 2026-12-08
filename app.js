@@ -179,6 +179,22 @@
     });
   }
 
+  // --- Vertical Bopomofo Renderer (Authentic Taiwan Zhuyin Layout) ---
+  function formatVerticalBopomofoHTML(bpm) {
+    if (!bpm) return '';
+    const toneMarks = ['ˊ', 'ˇ', 'ˋ', '˙'];
+    let tone = '';
+    const chars = [];
+    for (const ch of Array.from(bpm)) {
+      if (toneMarks.includes(ch)) tone = ch;
+      else chars.push(ch);
+    }
+    const dotHTML = tone === '˙' ? '<span class="bpm-dot">˙</span>' : '';
+    const sideHTML = tone && tone !== '˙' ? `<span class="bpm-tone-side">${tone}</span>` : '';
+    const charsHTML = chars.map((c) => `<span class="bpm-char">${c}</span>`).join('');
+    return `<span class="bpm-vert"><span class="bpm-col">${dotHTML}${charsHTML}</span>${sideHTML}</span>`;
+  }
+
   // --- 1. Sound Blending Mixer ---
   function getCurrentSyllable() {
     const { initial, medial, final, tone } = blendState;
@@ -194,10 +210,11 @@
   }
 
   function renderBlender() {
-    $('#slot-initial').textContent = blendState.initial;
-    $('#slot-medial').textContent = blendState.medial;
-    $('#slot-final').textContent = blendState.final;
-    $('#slot-tone').textContent = blendState.tone;
+    const stack = $('#blend-bopomofo');
+    const sym = getCurrentSyllable();
+    stack.innerHTML = sym
+      ? `<div style="font-size: 2.7rem; font-weight: 900; color: var(--mocha-dark);">${formatVerticalBopomofoHTML(sym)}</div>`
+      : '<span class="slot-part">？</span>';
 
     const key = getLookupKey();
     const match = DATA.syllableDict[key];
@@ -337,7 +354,7 @@
       const card = document.createElement('button');
       card.className = 'quiz-card';
       card.innerHTML = `
-        <div class="quiz-bpm">${bpm}</div>
+        <div class="quiz-bpm">${formatVerticalBopomofoHTML(bpm)}</div>
         <div class="quiz-hint">${info.emoji}</div>
       `;
       card.addEventListener('click', () => {
@@ -381,7 +398,7 @@
       tile.innerHTML = `
         <div class="tone-mark-big">${item.mark}</div>
         <div class="tone-name">${item.name}</div>
-        <div class="tone-example">${item.bpm}</div>
+        <div class="tone-example">${formatVerticalBopomofoHTML(item.bpm)}</div>
         <div>${item.emoji} ${item.char}</div>
         <div class="tone-curve">${item.curve}</div>
       `;
@@ -582,9 +599,10 @@
         }
         const wordBtn = document.createElement('span');
         wordBtn.className = 'story-word';
-        wordBtn.innerHTML = `<ruby>${token.c}<rt>${token.b}</rt></ruby>`;
+        wordBtn.innerHTML = `<span class="story-char">${token.c}</span><span class="story-bpm">${formatVerticalBopomofoHTML(token.b)}</span>`;
         wordBtn.addEventListener('click', () => {
-          speakZh(token.c, 0.75);
+          playPop();
+          speakZh(token.c, 0.78);
         });
         p.appendChild(wordBtn);
       });
