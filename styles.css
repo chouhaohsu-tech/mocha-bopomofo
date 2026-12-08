@@ -310,14 +310,25 @@ body {
 }
 
 .bpm-tone-side {
-  display: inline-block;
-  font-size: 1.08em;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.15em;
   font-weight: 900;
   line-height: 0.9;
   color: var(--primary);
   align-self: flex-end;
   margin-bottom: 0.08em;
-  margin-left: 2px;
+  margin-left: 3px;
+}
+
+.tone-check-svg {
+  width: 0.58em;
+  height: 0.52em;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .slot-part {

@@ -142,21 +142,21 @@
     if (!sym) return;
     const hex = sym.codePointAt(0).toString(16);
     const info = DATA.symbolExamples && DATA.symbolExamples[sym];
-    playAudioFile(`audio/ex_${hex}.mp3?v=27`, info ? info.word : sym, 0.88);
+    playAudioFile(`audio/ex_${hex}.mp3?v=28`, info ? info.word : sym, 0.88);
   }
 
   function speakChar(ch) {
     if (!ch) return;
     if (Array.from(ch).length === 1) {
       const hex = ch.codePointAt(0).toString(16);
-      playAudioFile(`audio/ch_${hex}.mp3?v=27`, ch, 0.85);
+      playAudioFile(`audio/ch_${hex}.mp3?v=28`, ch, 0.85);
     } else {
       speakZh(ch, 0.85);
     }
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=27`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=28`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -245,7 +245,12 @@
       else chars.push(ch);
     }
     const dotHTML = tone === '˙' ? '<span class="bpm-dot">˙</span>' : '';
-    const sideHTML = tone && tone !== '˙' ? `<span class="bpm-tone-side">${tone}</span>` : '';
+    let sideHTML = '';
+    if (tone === 'ˇ') {
+      sideHTML = '<span class="bpm-tone-side" aria-label="三聲"><svg class="tone-check-svg" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5 L12 15 L21 5"/></svg></span>';
+    } else if (tone && tone !== '˙') {
+      sideHTML = `<span class="bpm-tone-side">${tone}</span>`;
+    }
     const charsHTML = chars.map((c) => `<span class="bpm-char">${c}</span>`).join('');
     return `<span class="bpm-vert"><span class="bpm-col">${dotHTML}${charsHTML}</span>${sideHTML}</span>`;
   }
@@ -290,6 +295,13 @@
   }
 
   function initQuiz() {
+    $('#btn-start-quiz').addEventListener('click', () => {
+      playPop();
+      $('#btn-start-quiz').classList.add('hidden');
+      $('#btn-play-quiz').classList.remove('hidden');
+      $('#btn-next-quiz').classList.remove('hidden');
+      nextQuizQuestion();
+    });
     $('#btn-play-quiz').addEventListener('click', () => {
       if (quizAnswer) speakChar(quizAnswer[1].char);
     });
@@ -429,7 +441,7 @@
     const story = DATA.stories[currentStoryIdx];
     const reader = $('#story-reader');
     const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=27" alt="${story.title}" /></div>`
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=28" alt="${story.title}" /></div>`
       : '';
     reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
 
@@ -491,7 +503,6 @@
   updateStars(0);
   initTabs();
   initQuiz();
-  nextQuizQuestion();
   initTrace();
   initStories();
 })();
