@@ -446,7 +446,11 @@
         <div class="tone-curve">${item.curve}</div>
       `;
       tile.addEventListener('click', () => {
-        speakChar(item.char);
+        if (item.tone === 5) {
+          speakClip(`tone_${currentToneBase}_5`, item.char);
+        } else {
+          speakChar(item.char);
+        }
         setMochaSpeech(`聽聽看：${item.name}的「${item.char}」!`);
       });
       track.appendChild(tile);
@@ -476,7 +480,11 @@
         } else {
           playTryAgain();
           $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
-          speakChar(toneQuizTarget.char);
+          if (toneQuizTarget.tone === 5) {
+            speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char);
+          } else {
+            speakChar(toneQuizTarget.char);
+          }
         }
       });
       wrap.appendChild(btn);
@@ -499,7 +507,11 @@
       const list = DATA.toneSets[currentToneBase];
       toneQuizTarget = list[Math.floor(Math.random() * list.length)];
       $('#tone-quiz-feedback').textContent = '仔細聽喔，是哪一個聲調呢？';
-      speakChar(toneQuizTarget.char);
+      if (toneQuizTarget.tone === 5) {
+        speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char);
+      } else {
+        speakChar(toneQuizTarget.char);
+      }
     });
 
     renderToneTrack();
