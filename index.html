@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="app-shell">
@@ -51,7 +51,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.10</span></h1>
+          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.11</span></h1>
           <p id="mocha-speech" class="speech-bubble">喵嗚～一起來玩注音吧！</p>
         </div>
       </div>
@@ -74,11 +74,6 @@
         <span class="tab-emoji">🐟</span>
         <span class="tab-title">聽音抓魚</span>
         <span class="tab-en">Listen</span>
-      </button>
-      <button class="tab-btn" data-tab="tones" role="tab" aria-selected="false">
-        <span class="tab-emoji">🎢</span>
-        <span class="tab-title">聲調車車</span>
-        <span class="tab-en">Tones</span>
       </button>
       <button class="tab-btn" data-tab="trace" role="tab" aria-selected="false">
         <span class="tab-emoji">✏️</span>
@@ -161,35 +156,7 @@
         </div>
       </section>
 
-      <!-- 3. TONE ROLLERCOASTER -->
-      <section id="panel-tones" class="panel">
-        <div class="card tone-card">
-          <h2>🎢 摩卡的聲調雲霄飛車</h2>
-          <p class="game-sub">點點看不同聲調，聽聽聲音怎麼變化！</p>
-
-          <div class="tone-word-picker">
-            <span>換個音玩玩：</span>
-            <button class="tone-base-btn active" data-base="ma">ㄇㄚ (媽/麻/馬/罵/嗎)</button>
-            <button class="tone-base-btn" data-base="ba">ㄅㄚ (八/拔/把/爸/吧)</button>
-            <button class="tone-base-btn" data-base="yi">ㄧ (一/姨/椅/億)</button>
-          </div>
-
-          <div class="rollercoaster-track" id="tone-track">
-            <!-- Rendered by JS -->
-          </div>
-
-          <div class="tone-challenge card-inner">
-            <h3>🎯 聲調小挑戰</h3>
-            <div class="challenge-row">
-              <button id="btn-tone-quiz-play" class="btn btn-primary">🔊 聽聽看是第幾聲？</button>
-              <div id="tone-quiz-choices" class="tone-quiz-choices"></div>
-            </div>
-            <div id="tone-quiz-feedback" class="feedback-banner"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. SYMBOL TRACING GAME -->
+      <!-- 3. SYMBOL TRACING GAME -->
       <section id="panel-trace" class="panel">
         <div class="card trace-card">
           <div class="trace-top">
@@ -247,7 +214,7 @@
   <!-- Celebration Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

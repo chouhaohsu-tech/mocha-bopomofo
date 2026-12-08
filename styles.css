@@ -130,7 +130,7 @@ body {
 /* Navigation Tabs */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin: 16px 0;
 }
@@ -817,7 +817,7 @@ body {
 
 @media (max-width: 600px) {
   .mode-tabs {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
   }
   .tab-btn {

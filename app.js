@@ -6,8 +6,6 @@
   const blendState = { initial: 'ㄇ', medial: '', final: 'ㄠ', tone: '' };
   let quizAnswer = null;
   let quizLocked = false;
-  let currentToneBase = 'ma';
-  let toneQuizTarget = null;
   let currentTraceSymbol = 'ㄅ';
   let traceColor = '#FF6B6B';
   let isDrawing = false;
@@ -158,7 +156,7 @@
   }
 
   function speakClip(clipKey, fallbackText, opts = {}) {
-    playAudioFile(`audio/${clipKey}.mp3?v=10`, fallbackText, 0.85, opts);
+    playAudioFile(`audio/${clipKey}.mp3?v=11`, fallbackText, 0.85, opts);
   }
 
   let speakTimer = null;
@@ -447,95 +445,7 @@
     $('#btn-next-quiz').addEventListener('click', nextQuizQuestion);
   }
 
-  // --- 3. Tone Rollercoaster ---
-  function renderToneTrack() {
-    const list = DATA.toneSets[currentToneBase];
-    const track = $('#tone-track');
-    track.innerHTML = '';
-
-    list.forEach((item) => {
-      const tile = document.createElement('button');
-      tile.className = 'tone-tile';
-      tile.innerHTML = `
-        <div class="tone-mark-big">${item.mark}</div>
-        <div class="tone-name">${item.name}</div>
-        <div class="tone-example">${formatVerticalBopomofoHTML(item.bpm)}</div>
-        <div>${item.emoji} ${item.char}</div>
-        <div class="tone-curve">${item.curve}</div>
-      `;
-      tile.addEventListener('click', () => {
-        if (item.tone === 5) {
-          speakClip(`tone_${currentToneBase}_5`, item.char);
-        } else {
-          speakChar(item.char);
-        }
-        setMochaSpeech(`聽聽看：${item.name}的「${item.char}」!`);
-      });
-      track.appendChild(tile);
-    });
-
-    renderToneQuizChoices();
-  }
-
-  function renderToneQuizChoices() {
-    const list = DATA.toneSets[currentToneBase];
-    const wrap = $('#tone-quiz-choices');
-    wrap.innerHTML = '';
-    list.forEach((item) => {
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-ghost';
-      btn.textContent = `${item.mark} ${item.name.split(' ')[0]}`;
-      btn.addEventListener('click', () => {
-        if (!toneQuizTarget) {
-          $('#tone-quiz-feedback').textContent = '先按左邊的「聽聽看是第幾聲」喔！';
-          return;
-        }
-        if (item.tone === toneQuizTarget.tone) {
-          playSuccess();
-          $('#tone-quiz-feedback').textContent = `🌟 太厲害了！是${item.name}「${item.char}」！`;
-          updateStars(1, '🐟 聲調大師！+1 小魚乾！');
-          toneQuizTarget = null;
-        } else {
-          playTryAgain();
-          $('#tone-quiz-feedback').textContent = '再聽一次聲調高低喔～';
-          if (toneQuizTarget.tone === 5) {
-            speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char);
-          } else {
-            speakChar(toneQuizTarget.char);
-          }
-        }
-      });
-      wrap.appendChild(btn);
-    });
-  }
-
-  function initTones() {
-    $$('.tone-base-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        $$('.tone-base-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentToneBase = btn.dataset.base;
-        toneQuizTarget = null;
-        $('#tone-quiz-feedback').textContent = '';
-        renderToneTrack();
-      });
-    });
-
-    $('#btn-tone-quiz-play').addEventListener('click', () => {
-      const list = DATA.toneSets[currentToneBase];
-      toneQuizTarget = list[Math.floor(Math.random() * list.length)];
-      $('#tone-quiz-feedback').textContent = '仔細聽喔，是哪一個聲調呢？';
-      if (toneQuizTarget.tone === 5) {
-        speakClip(`tone_${currentToneBase}_5`, toneQuizTarget.char);
-      } else {
-        speakChar(toneQuizTarget.char);
-      }
-    });
-
-    renderToneTrack();
-  }
-
-  // --- 4. Symbol Tracing Canvas ---
+  // --- 3. Symbol Tracing Canvas ---
   function drawTraceGuide() {
     const canvas = $('#trace-canvas');
     const ctx = canvas.getContext('2d');
@@ -719,7 +629,6 @@
   initTabs();
   initBlender();
   initQuiz();
-  initTones();
   initTrace();
   initStories();
 })();
