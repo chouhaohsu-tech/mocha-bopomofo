@@ -885,7 +885,7 @@ body {
    ========================================================= */
 
 /* Shared zero-page-scroll shell for all tablet & mobile viewports */
-@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+@media (max-width: 1366px) and (max-height: 1050px), (hover: none) and (pointer: coarse) {
   html,
   body {
     height: 100dvh;
@@ -971,10 +971,9 @@ body {
 }
 
 /* ---------------------------------------------------------
-   1. iPad / Tablet Landscape (e.g. 768px-1199px, landscape)
+   1. iPad / Tablet Landscape (e.g. 740px-1366px, landscape)
    --------------------------------------------------------- */
-@media (min-width: 740px) and (max-width: 1199px) and (orientation: landscape),
-       (min-width: 740px) and (max-height: 850px) and (orientation: landscape) {
+@media (min-width: 740px) and (max-width: 1366px) and (orientation: landscape) and (max-height: 1050px) {
   .app-shell {
     display: grid;
     grid-template-columns: 128px 1fr;
@@ -1088,23 +1087,28 @@ body {
     width: auto;
   }
 
+  .stories-header .game-sub {
+    display: none;
+  }
+
   .story-tabs {
-    margin-bottom: 10px;
+    margin: 6px 0 8px;
+    gap: 8px;
   }
 
   .story-tab {
-    padding: 7px 14px;
-    font-size: 0.92rem;
+    padding: 6px 12px;
+    font-size: 0.88rem;
   }
 
   .story-reader {
     display: grid;
-    grid-template-columns: minmax(200px, 0.9fr) 1.2fr;
-    gap: 4px 18px;
-    align-content: start;
-    padding: 16px;
-    font-size: 1.35rem;
-    line-height: 2.2;
+    grid-template-columns: minmax(200px, 0.9fr) 1.25fr;
+    gap: 2px 18px;
+    align-content: center;
+    padding: 14px 18px;
+    font-size: 1.22rem;
+    line-height: 1.85;
   }
 
   .story-illus-wrap {
@@ -1126,22 +1130,35 @@ body {
 
   .story-title {
     margin: 0 0 6px;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
+  }
+
+  .story-sentence {
+    margin: 0 0 8px;
+  }
+
+  .story-sentence:last-child {
+    margin-bottom: 0;
+  }
+
+  .story-word {
+    padding: 2px 5px;
+    margin: 1px 2px;
   }
 
   .story-char {
-    font-size: 1.65rem;
+    font-size: 1.5rem;
   }
 
   .story-actions {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 }
 
 /* ---------------------------------------------------------
-   2. iPad / Tablet Portrait (701px-1024px, portrait)
+   2. iPad / Tablet Portrait (701px-1050px, portrait)
    --------------------------------------------------------- */
-@media (min-width: 701px) and (max-width: 1024px) and (orientation: portrait) {
+@media (min-width: 701px) and (max-width: 1050px) and (orientation: portrait) {
   .top-bar {
     padding: 10px 14px;
     flex-wrap: nowrap;
@@ -1184,8 +1201,36 @@ body {
     max-width: 320px;
   }
 
+  .stories-header .game-sub {
+    display: none;
+  }
+
+  .story-tabs {
+    margin: 8px 0 10px;
+    gap: 8px;
+  }
+
+  .story-reader {
+    padding: 16px;
+    line-height: 2.0;
+  }
+
+  .story-illus-wrap {
+    margin: 0 0 10px;
+  }
+
   .story-illus {
-    max-width: 420px;
+    max-width: 100%;
+    max-height: 24dvh;
+    width: auto;
+  }
+
+  .story-sentence {
+    margin: 0 0 10px;
+  }
+
+  .story-actions {
+    margin-top: 10px;
   }
 }
 
