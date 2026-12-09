@@ -880,97 +880,785 @@ body {
   display: none;
 }
 
-/* Responsive: iPad / Tablet & iPhone / Mobile */
-@media (max-width: 900px) {
-  .trace-workspace {
-    grid-template-columns: 300px 1fr;
-    gap: 16px;
+/* =========================================================
+   Responsive Adaptive Layouts: iPad & iPhone (Zero-Scroll)
+   ========================================================= */
+
+/* Shared zero-page-scroll shell for all tablet & mobile viewports */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
   }
-  .story-illus {
+
+  .app-shell {
+    height: 100dvh;
     max-width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+
+  .main-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel.active {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel.active > .card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Match / Listen panel fills remaining space cleanly */
+  .game-card {
+    justify-content: space-between;
+  }
+
+  .quiz-options {
+    flex: 1;
+    min-height: 0;
+    align-content: center;
+  }
+
+  /* Trace panel fills remaining space with internal symbol scroll if needed */
+  .trace-workspace {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .canvas-wrap {
+    align-items: center;
+    min-height: 0;
+  }
+
+  .trace-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .trace-symbol-picker {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Stories panel fills remaining space with internal reader scroll */
+  .story-reader {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
-@media (max-width: 700px) {
+/* ---------------------------------------------------------
+   1. iPad / Tablet Landscape (e.g. 768px-1199px, landscape)
+   --------------------------------------------------------- */
+@media (min-width: 740px) and (max-width: 1199px) and (orientation: landscape),
+       (min-width: 740px) and (max-height: 850px) and (orientation: landscape) {
   .app-shell {
-    padding: 10px;
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 10px 12px;
   }
+
   .top-bar {
-    padding: 10px 12px;
-    gap: 10px;
+    grid-column: 1 / -1;
+    padding: 8px 14px;
+    gap: 12px;
+    flex-wrap: nowrap;
   }
+
   .mocha-avatar {
-    width: 54px;
-    height: 54px;
+    width: 48px;
+    height: 48px;
   }
+
   .brand-text h1 {
     font-size: 1.15rem;
   }
-  .zh-sub {
-    display: inline-block;
+
+  .speech-bubble {
+    margin: 2px 0 0;
+    padding: 3px 10px;
+    font-size: 0.84rem;
+  }
+
+  .rewards-box {
+    padding: 6px 14px;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .mode-tabs {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+  }
+
+  .main-stage {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .card {
+    padding: 14px 18px;
+  }
+
+  .game-header h2,
+  .stories-header h2,
+  .trace-top h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .game-sub {
+    margin: 2px 0 10px;
     font-size: 0.9rem;
+  }
+
+  .listen-controls {
+    margin-bottom: 12px;
+  }
+
+  .btn-xl {
+    font-size: 1.12rem;
+    padding: 11px 24px;
+  }
+
+  .quiz-options {
+    grid-template-columns: repeat(2, minmax(150px, 240px));
+    gap: 12px;
+  }
+
+  .quiz-card {
+    padding: 14px 12px;
+  }
+
+  .feedback-banner {
+    margin-top: 8px;
+    min-height: 26px;
+    font-size: 1.05rem;
+  }
+
+  .trace-top {
+    margin-bottom: 10px;
+  }
+
+  .trace-top .game-sub {
+    display: none;
+  }
+
+  .trace-workspace {
+    grid-template-columns: minmax(220px, 340px) 1fr;
+    gap: 14px;
+  }
+
+  #trace-canvas {
+    max-width: min(340px, 100%);
+    max-height: 100%;
+    width: auto;
+  }
+
+  .story-tabs {
+    margin-bottom: 10px;
+  }
+
+  .story-tab {
+    padding: 7px 14px;
+    font-size: 0.92rem;
+  }
+
+  .story-reader {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.9fr) 1.2fr;
+    gap: 4px 18px;
+    align-content: start;
+    padding: 16px;
+    font-size: 1.35rem;
+    line-height: 2.2;
+  }
+
+  .story-illus-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: center;
+    margin: 0;
+  }
+
+  .story-illus {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .story-title,
+  .story-sentence {
+    grid-column: 2;
+  }
+
+  .story-title {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+  }
+
+  .story-char {
+    font-size: 1.65rem;
+  }
+
+  .story-actions {
+    margin-top: 10px;
+  }
+}
+
+/* ---------------------------------------------------------
+   2. iPad / Tablet Portrait (701px-1024px, portrait)
+   --------------------------------------------------------- */
+@media (min-width: 701px) and (max-width: 1024px) and (orientation: portrait) {
+  .top-bar {
+    padding: 10px 14px;
+    flex-wrap: nowrap;
+  }
+
+  .mocha-avatar {
+    width: 58px;
+    height: 58px;
+  }
+
+  .brand-text h1 {
+    font-size: 1.25rem;
+  }
+
+  .mode-tabs {
+    margin: 0;
+  }
+
+  .tab-btn {
+    padding: 10px 8px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .trace-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+  }
+
+  .canvas-wrap {
+    max-width: 340px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  #trace-canvas {
+    max-width: 320px;
+  }
+
+  .story-illus {
+    max-width: 420px;
+  }
+}
+
+/* ---------------------------------------------------------
+   3. iPhone / Mobile Portrait (max-width: 700px, portrait)
+   --------------------------------------------------------- */
+@media (max-width: 700px) and (orientation: portrait) {
+  .app-shell {
+    padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .top-bar {
+    order: 1;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .brand {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .mocha-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 1.02rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .zh-sub {
+    display: block;
+    font-size: 0.82rem;
     margin-left: 0;
   }
+
   .speech-bubble {
-    font-size: 0.85rem;
-    padding: 4px 10px;
+    display: none;
   }
+
   .rewards-box {
-    padding: 6px 12px;
-    font-size: 1rem;
-    margin-left: auto;
+    padding: 5px 10px;
+    font-size: 0.92rem;
+    flex-shrink: 0;
   }
+
+  .main-stage {
+    order: 2;
+  }
+
+  /* Thumb-friendly bottom navigation bar on iPhone portrait */
   .mode-tabs {
+    order: 3;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin: 12px 0;
+    margin: 0;
   }
+
   .tab-btn {
-    padding: 10px 6px;
-    min-height: 44px;
+    padding: 8px 4px;
+    min-height: 48px;
+    border-radius: 14px;
+    flex-direction: row;
+    gap: 6px;
   }
+
+  .tab-emoji {
+    font-size: 1.25rem;
+  }
+
   .tab-title {
     font-size: 0.88rem;
   }
+
   .tab-en {
     display: none;
   }
+
   .card {
-    padding: 14px;
+    padding: 12px;
     border-radius: 18px;
   }
+
+  .game-header h2,
+  .stories-header h2,
+  .trace-top h2 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .game-sub {
+    margin: 2px 0 8px;
+    font-size: 0.84rem;
+  }
+
+  .listen-controls {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
   .quiz-options {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
+
+  .quiz-card {
+    padding: 14px 10px;
+  }
+
   .quiz-bpm {
-    font-size: 2rem;
+    font-size: 1.9rem;
   }
-  .trace-workspace {
-    grid-template-columns: 1fr;
-  }
-  .trace-current-controls {
-    justify-content: center;
-  }
-  .btn {
-    min-height: 44px;
-    padding: 10px 16px;
+
+  .feedback-banner {
+    margin-top: 8px;
+    min-height: 24px;
     font-size: 0.98rem;
   }
+
+  .trace-top {
+    margin-bottom: 8px;
+    gap: 8px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .trace-top .game-sub {
+    display: none;
+  }
+
+  .trace-current-controls {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .trace-example-badge {
+    padding: 5px 10px;
+    font-size: 0.95rem;
+  }
+
+  .trace-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+  }
+
+  .canvas-wrap {
+    padding: 6px;
+    max-width: min(260px, 34dvh);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  #trace-canvas {
+    max-width: 100%;
+    max-height: 32dvh;
+    width: auto;
+  }
+
+  .color-picker-row {
+    margin-bottom: 8px;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .color-dot {
+    width: 26px;
+    height: 26px;
+  }
+
+  .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
   .btn-xl {
-    font-size: 1.15rem;
-    padding: 14px 24px;
+    font-size: 1.08rem;
+    padding: 12px 20px;
   }
+
+  .story-tabs {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .story-tab {
+    padding: 6px 12px;
+    font-size: 0.86rem;
+  }
+
   .story-reader {
-    font-size: 1.25rem;
-    padding: 14px;
-    line-height: 2.3;
+    font-size: 1.15rem;
+    padding: 12px;
+    line-height: 2.1;
   }
+
+  .story-title {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .story-illus-wrap {
+    margin-bottom: 10px;
+  }
+
+  .story-illus {
+    max-width: 100%;
+    max-height: 22dvh;
+    width: auto;
+  }
+
   .story-char {
-    font-size: 1.6rem;
+    font-size: 1.45rem;
   }
+
   .story-bpm {
+    font-size: 0.7rem;
+  }
+
+  .story-actions {
+    margin-top: 8px;
+    gap: 8px;
+  }
+}
+
+/* ---------------------------------------------------------
+   4. iPhone / Mobile Landscape (max-height: 500px, landscape)
+   --------------------------------------------------------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 6px 8px;
+    padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  .top-bar {
+    grid-column: 1 / -1;
+    padding: 4px 10px;
+    gap: 8px;
+    border-radius: 14px;
+    flex-wrap: nowrap;
+  }
+
+  .mocha-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-text h1 {
+    font-size: 0.95rem;
+  }
+
+  .zh-sub,
+  .speech-bubble {
+    display: none;
+  }
+
+  .rewards-box {
+    padding: 3px 10px;
+    font-size: 0.86rem;
+  }
+
+  .mode-tabs {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .tab-emoji {
+    font-size: 1.2rem;
+  }
+
+  .tab-title {
     font-size: 0.72rem;
+  }
+
+  .tab-en {
+    display: none;
+  }
+
+  .main-stage {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .card {
+    padding: 8px 12px;
+    border-radius: 16px;
+  }
+
+  .game-header h2,
+  .stories-header h2,
+  .trace-top h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .game-sub {
+    display: none;
+  }
+
+  .listen-controls {
+    margin: 6px 0;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 12px;
+  }
+
+  .btn-xl {
+    padding: 8px 18px;
+    font-size: 0.98rem;
+  }
+
+  .quiz-options {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .quiz-card {
+    padding: 10px 6px;
+    border-radius: 14px;
+  }
+
+  .quiz-bpm {
+    font-size: 1.55rem;
+  }
+
+  .quiz-hint {
+    font-size: 0.95rem;
+    margin-top: 2px;
+  }
+
+  .feedback-banner {
+    margin-top: 4px;
+    min-height: 20px;
+    font-size: 0.9rem;
+  }
+
+  .trace-top {
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .trace-top h2 {
+    display: none;
+  }
+
+  .trace-example-badge {
+    padding: 4px 10px;
+    font-size: 0.88rem;
+  }
+
+  .trace-workspace {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+
+  .canvas-wrap {
+    padding: 4px;
+  }
+
+  #trace-canvas {
+    height: calc(100dvh - 130px);
+    max-height: 240px;
+    width: auto;
+  }
+
+  .color-picker-row {
+    margin-bottom: 6px;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .color-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .trace-symbol-picker {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 5px;
+  }
+
+  .trace-symbol-picker .sym-btn {
+    height: 38px;
+    font-size: 1.2rem;
+    border-radius: 10px;
+  }
+
+  .stories-header {
+    display: none;
+  }
+
+  .story-tabs {
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .story-tab {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+
+  .story-reader {
+    display: grid;
+    grid-template-columns: 165px 1fr;
+    gap: 2px 12px;
+    padding: 10px;
+    font-size: 1.05rem;
+    line-height: 1.9;
+  }
+
+  .story-illus-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: center;
+    margin: 0;
+  }
+
+  .story-illus {
+    max-width: 100%;
+  }
+
+  .story-title,
+  .story-sentence {
+    grid-column: 2;
+  }
+
+  .story-title {
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+  }
+
+  .story-char {
+    font-size: 1.3rem;
+  }
+
+  .story-bpm {
+    font-size: 0.65rem;
+  }
+
+  .story-actions {
+    margin-top: 6px;
+    gap: 8px;
   }
 }
