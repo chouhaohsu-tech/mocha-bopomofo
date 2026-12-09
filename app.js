@@ -516,14 +516,7 @@
   }
 
   // --- 5. Short Stories to Read Aloud ---
-  function renderStory() {
-    const story = DATA.stories[currentStoryIdx];
-    const reader = $('#story-reader');
-    const imgHTML = story.image
-      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=36" alt="${story.title}" /></div>`
-      : '';
-    reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
-
+  function appendStorySentences(story, container) {
     story.sentences.forEach((sentence) => {
       const p = document.createElement('p');
       p.className = 'story-sentence';
@@ -543,8 +536,39 @@
         });
         p.appendChild(wordBtn);
       });
-      reader.appendChild(p);
+      container.appendChild(p);
     });
+  }
+
+  function renderStory() {
+    const story = DATA.stories[currentStoryIdx];
+    const reader = $('#story-reader');
+    const imgHTML = story.image
+      ? `<div class="story-illus-wrap"><img class="story-illus" src="${story.image}?v=36" alt="${story.title}" /></div>`
+      : '';
+    reader.innerHTML = `<h3 class="story-title">${story.title}</h3>${imgHTML}`;
+    appendStorySentences(story, reader);
+  }
+
+  function readCurrentStory() {
+    const story = DATA.stories[currentStoryIdx];
+    const fullText = story.sentences
+      .map((s) => s.map((t) => t.c).join(''))
+      .join(' ');
+    speakClip(`story_${currentStoryIdx}`, fullText);
+  }
+
+  function openStoryModal() {
+    const story = DATA.stories[currentStoryIdx];
+    $('#story-modal-title').textContent = story.title;
+    const body = $('#story-modal-body');
+    body.innerHTML = '';
+    appendStorySentences(story, body);
+    $('#story-modal').classList.remove('hidden');
+  }
+
+  function closeStoryModal() {
+    $('#story-modal').classList.add('hidden');
   }
 
   function initStories() {
@@ -561,13 +585,15 @@
       tabs.appendChild(btn);
     });
 
-    $('#btn-read-story').addEventListener('click', () => {
-      const story = DATA.stories[currentStoryIdx];
-      const fullText = story.sentences
-        .map((s) => s.map((t) => t.c).join(''))
-        .join(' ');
-      speakClip(`story_${currentStoryIdx}`, fullText);
+    $('#btn-read-story').addEventListener('click', readCurrentStory);
+    $('#btn-zoom-story').addEventListener('click', () => {
+      playPop();
+      openStoryModal();
     });
+    $('#btn-modal-read-story').addEventListener('click', readCurrentStory);
+    $('#btn-close-story-modal').addEventListener('click', closeStoryModal);
+    $('#btn-modal-close').addEventListener('click', closeStoryModal);
+    $('#story-modal-backdrop').addEventListener('click', closeStoryModal);
 
     $('#btn-finish-story').addEventListener('click', () => {
       playSuccess();

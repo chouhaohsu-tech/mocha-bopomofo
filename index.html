@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body>
   <div class="app-shell">
@@ -52,7 +52,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.39</span></h1>
+          <h1>Mocha's Bopomofo <span class="zh-sub">摩卡注音遊樂園</span> <span class="version-badge">v1.40</span></h1>
           <p id="mocha-speech" class="speech-bubble">喵嗚～一起來玩注音吧！</p>
         </div>
       </div>
@@ -151,6 +151,7 @@
 
           <div class="story-actions">
             <button id="btn-read-story" class="btn btn-secondary">🔊 摩卡唸整篇</button>
+            <button id="btn-zoom-story" class="btn btn-ghost">🔍 放大閱讀</button>
             <button id="btn-finish-story" class="btn btn-primary">🎉 我唸完了！(+3 小魚乾)</button>
           </div>
         </div>
@@ -158,10 +159,26 @@
     </main>
   </div>
 
+  <!-- Floating Story Reading Modal -->
+  <div id="story-modal" class="story-modal hidden" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="story-modal-backdrop" id="story-modal-backdrop"></div>
+    <div class="story-modal-card">
+      <div class="story-modal-header">
+        <h3 id="story-modal-title" class="story-modal-title"></h3>
+        <button id="btn-close-story-modal" class="btn btn-ghost story-modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div id="story-modal-body" class="story-modal-body"></div>
+      <div class="story-modal-actions">
+        <button id="btn-modal-read-story" class="btn btn-secondary">🔊 摩卡唸整篇</button>
+        <button id="btn-modal-close" class="btn btn-primary">👍 看好了</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Celebration Toast -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="data.js?v=39"></script>
-  <script src="app.js?v=39"></script>
+  <script src="data.js?v=40"></script>
+  <script src="app.js?v=40"></script>
 </body>
 </html>
