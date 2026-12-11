@@ -2,7 +2,7 @@
   const DATA = window.BOPOMOFO_DATA;
 
   // --- State ---
-  let stars = Number(localStorage.getItem('mocha_bopomofo_stars') || '0');
+  let stars = 0;
   let quizAnswer = null;
   let quizLocked = false;
   let currentTraceSymbol = 'ㄅ';
@@ -233,7 +233,6 @@
 
   function updateStars(delta, message) {
     stars += delta;
-    localStorage.setItem('mocha_bopomofo_stars', String(stars));
     $('#star-count').textContent = stars;
     if (delta > 0) {
       feedMochaAnimation(delta);
